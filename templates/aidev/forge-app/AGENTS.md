@@ -7,7 +7,10 @@ changing modules, functions, scopes, or external permissions.
 Prefer Forge's built-in authentication and storage to custom services;
 check authorization when using app-level access.
 
-Before submitting changes,
-run `npm run check`.
+Use npm as the package manager.
+
+- During iteration, run `npm run test`.
+- Before handoff, run `npm run check`.
+
 Review scope or egress changes before deploying;
 do not deploy or install without approval.

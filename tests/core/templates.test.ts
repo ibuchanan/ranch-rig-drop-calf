@@ -4,6 +4,7 @@ import {
   AGENT_SKILL_AIDEV_TEMPLATE,
   AIDEV_TEMPLATE,
   LIBRARY_AIDEV_TEMPLATE,
+  TOOL_AIDEV_TEMPLATE,
 } from "../../src/capabilities/aidev.ts";
 import { BIOME_TEMPLATE } from "../../src/capabilities/biome.ts";
 import { CATALOG_TEMPLATE } from "../../src/capabilities/catalog.ts";
@@ -75,6 +76,7 @@ const KIND_TEMPLATES: Record<
   },
   tool: {
     paths: [
+      TOOL_AIDEV_TEMPLATE,
       "templates/release",
       "templates/bun",
       FALLOW_TEMPLATE,

@@ -211,7 +211,7 @@ const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
     scripts: { ...BUN_TEST_SCRIPTS, clean: "rm -rf dist" },
     typescript: typescriptBunTemplates,
     templates: () => [fallowTemplates()],
-    extraFiles: ["bunfig.toml"],
+    extraFiles: ["AGENTS.md", "bunfig.toml"],
     readFromOutput: [],
     fileModes: {},
     contains: [],

@@ -5,16 +5,17 @@ import { EVALS_TEMPLATE, templateTree } from "../core/templates.ts";
 export const AIDEV_TEMPLATE = "templates/aidev/forge-app";
 export const LIBRARY_AIDEV_TEMPLATE = "templates/aidev/library";
 export const AGENT_SKILL_AIDEV_TEMPLATE = "templates/aidev/agent-skill";
+export const TOOL_AIDEV_TEMPLATE = "templates/aidev/tool";
 
 export type AidevOptions = {
-  /** Authored template tree path; omit when no guidance should be seeded. */
-  guidance?: string;
+  /** Authored template tree path. */
+  guidance: string;
 };
 
-export function aidev({ guidance }: AidevOptions = {}): Capability {
+export function aidev({ guidance }: AidevOptions): Capability {
   const seed = (project: ProjectBlueprint) => {
     project.templates.push(
-      templateTree(guidance ?? AIDEV_TEMPLATE, async (destination, source) => {
+      templateTree(guidance, async (destination, source) => {
         const text = await source.file("AGENTS.md").contents();
         const evalsSelected =
           project.templates.some(
@@ -39,16 +40,10 @@ export function aidev({ guidance }: AidevOptions = {}): Capability {
             "Gives coding agents repository-specific instructions; human guidance, not executable config.",
         },
       ],
-      ...(guidance
-        ? {
-            init: `Seed authored agent guidance from ${guidance} in AGENTS.md.`,
-          }
-        : {}),
+      init: `Seed authored agent guidance from ${guidance} in AGENTS.md.`,
     },
-    ...(guidance ? { selection: { without: true, default: true } } : {}),
-    init: guidance
-      ? seed
-      : noOp("No authored agent guidance is selected for this project kind."),
+    selection: { without: true, default: true },
+    init: seed,
     update: noOp(
       "Agent guidance is init-only and owner-managed; update preserves edits and does not restore a deleted AGENTS.md.",
     ),

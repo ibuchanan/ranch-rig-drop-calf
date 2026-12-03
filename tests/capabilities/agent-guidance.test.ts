@@ -1,12 +1,9 @@
 import { expect, spyOn, test } from "bun:test";
 import { type Directory, dag } from "@dagger.io/dagger";
-import {
-  AGENT_SKILL_AIDEV_TEMPLATE,
-  AIDEV_TEMPLATE,
-  LIBRARY_AIDEV_TEMPLATE,
-} from "../../src/capabilities/aidev.ts";
+import { AIDEV_TEMPLATE } from "../../src/capabilities/aidev.ts";
 import {
   buildProject,
+  type ProjectKind,
   resolveProfile,
 } from "../../src/composition/profiles.ts";
 import { applyPreclean } from "../../src/composition/scaffold.ts";
@@ -23,7 +20,7 @@ import { capabilityOf, runInit } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { aidevTemplates } from "../support/templates-source.ts";
 
-const kinds = ["library", "forge-app", "tool", "agent-skill"];
+const kinds: ProjectKind[] = ["library", "forge-app", "tool", "agent-skill"];
 
 const updateReason =
   "Agent guidance is init-only and owner-managed; update preserves edits and does not restore a deleted AGENTS.md.";
@@ -41,36 +38,18 @@ test.each(kinds)(
     const before = structuredClone(project);
     runInit(capability, project);
     expect(project.packageJson).toEqual(before.packageJson);
-    const expectedTemplate =
-      kind === "forge-app"
-        ? AIDEV_TEMPLATE
-        : kind === "library"
-          ? LIBRARY_AIDEV_TEMPLATE
-          : kind === "agent-skill"
-            ? AGENT_SKILL_AIDEV_TEMPLATE
-            : null;
-    expect(project.templates.map((template) => template.path)).toEqual(
-      expectedTemplate ? [expectedTemplate] : [],
-    );
+    expect(project.templates.map((template) => template.path)).toEqual([
+      `templates/aidev/${kind}`,
+    ]);
     expect(project.files).toEqual(before.files);
     expect(noOpReasons([capability])).toEqual([
-      ...(["forge-app", "library", "agent-skill"].includes(kind)
-        ? []
-        : [
-            {
-              capability: "aidev",
-              verb: "init" as const,
-              reason:
-                "No authored agent guidance is selected for this project kind.",
-            },
-          ]),
       { capability: "aidev", verb: "update", reason: updateReason },
       { capability: "aidev", verb: "validate", reason: validateReason },
     ]);
   },
 );
 
-const GUIDED_KINDS = ["forge-app", "library"];
+const GUIDED_KINDS = kinds;
 const PRESETS = [undefined, "all"];
 
 /** Run `scenario` with module sources mocked, restoring them afterwards. */
@@ -125,10 +104,22 @@ test.each(GUIDANCE_CASES)(
         kind === "forge-app" && preset === "all"
           ? aidevTemplates().get("evals.md")
           : "";
-      expect(await initialized.file("AGENTS.md").contents()).toBe(
-        (aidevTemplates(kind as "forge-app" | "library").get("AGENTS.md") ??
-          "") + evals,
+      const guidance = await initialized.file("AGENTS.md").contents();
+      expect(guidance).toBe(
+        (aidevTemplates(kind).get("AGENTS.md") ?? "") + evals,
       );
+      const manager =
+        kind === "library" || kind === "forge-app" ? "npm" : "Bun";
+      const iteration = kind === "agent-skill" ? "lint:check:skills" : "test";
+      const run = `${manager.toLowerCase()} run`;
+      expect(guidance).toContain(`Use ${manager} as the package manager.`);
+      expect(guidance).toContain(
+        `During iteration, run \`${run} ${iteration}\``,
+      );
+      expect(guidance).toContain(`Before handoff, run \`${run} check\``);
+      const pkg = JSON.parse(await initialized.file("package.json").contents());
+      expect(pkg.scripts[iteration]).toBeString();
+      expect(pkg.scripts.check).toBeString();
     }),
 );
 
@@ -361,30 +352,17 @@ test.each([undefined, "all"])(
   },
 );
 
-test.each(["forge-app", "library", "agent-skill"])(
-  "excluding aidev prevents %s guidance generation",
-  (kind) => {
-    const without = ["aidev"];
-    expect(
-      buildProject(kind, "sample", "tester", "", [], without).templates.map(
-        (template) => template.path,
-      ),
-    ).not.toContain(
-      kind === "library"
-        ? LIBRARY_AIDEV_TEMPLATE
-        : kind === "agent-skill"
-          ? AGENT_SKILL_AIDEV_TEMPLATE
-          : AIDEV_TEMPLATE,
-    );
-    expect(() =>
-      buildProject(kind, "sample", "tester", "", ["aidev"], without),
-    ).toThrow(InvalidOptionsError);
-    for (const unsupported of ["tool"])
-      expect(() =>
-        buildProject(unsupported, "sample", "tester", "", [], without),
-      ).toThrow(InvalidOptionsError);
-  },
-);
+test.each(kinds)("excluding aidev prevents %s guidance generation", (kind) => {
+  const without = ["aidev"];
+  expect(
+    buildProject(kind, "sample", "tester", "", [], without).templates.map(
+      (template) => template.path,
+    ),
+  ).not.toContain(`templates/aidev/${kind}`);
+  expect(() =>
+    buildProject(kind, "sample", "tester", "", ["aidev"], without),
+  ).toThrow(InvalidOptionsError);
+});
 
 test("library guidance names compatibility constraints without app assumptions", () => {
   const guidance = aidevTemplates("library").get("AGENTS.md") ?? "";

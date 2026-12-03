@@ -4,6 +4,7 @@ import {
   AIDEV_TEMPLATE,
   aidev,
   LIBRARY_AIDEV_TEMPLATE,
+  TOOL_AIDEV_TEMPLATE,
 } from "../capabilities/aidev.ts";
 import { biomeToolchain } from "../capabilities/biome.ts";
 import { bunBaseline, bunBuild } from "../capabilities/bun.ts";
@@ -121,7 +122,7 @@ export const PROFILES: Record<ProjectKind, Capability[]> = {
       packageManager: "bun",
     }),
     gitHooks({ packageManager: "bun" }),
-    aidev(),
+    aidev({ guidance: TOOL_AIDEV_TEMPLATE }),
   ],
   "agent-skill": [
     catalog("agent-skill"),

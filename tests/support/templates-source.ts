@@ -18,7 +18,7 @@ const templatesIn = (tree: string) => {
 };
 
 export const aidevTemplates = (
-  guidance: "forge-app" | "library" | "agent-skill" = "forge-app",
+  guidance: "forge-app" | "library" | "agent-skill" | "tool" = "forge-app",
 ) => templatesIn(`aidev/${guidance}`);
 
 export const catalogTemplates = () => templatesIn("catalog");

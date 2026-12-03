@@ -89,7 +89,7 @@ Each kind additionally selects project-functions (see
 |---|---|
 | `library` | `catalog`, `package-metadata`, `oss`, `gitignore`, `node`, `changelog`, `release`, `biome`, `lint`, `library-build`, `package-check`, `typescript`, `test`, `fallow` (Default; `--without-functions fallow`), `clean-build`, `todo`, `docs`, `git-hooks`, `aidev` (Default; `--without-functions aidev`) |
 | `forge-app` | `catalog`, `package-metadata`, `oss`, `gitignore`, `node`, `forge-manifest`, `skills`, `changelog`, `secrets`, `prelint`, `biome`, `lint`, `test`, `typescript`, `forge-ahead`, `size-limit`, `clean-build`, `todo`, `docs`, `git-hooks`, `evals` (Opt-in; `--with-functions evals`; `--without-functions evals`; `--preset all`), `aidev` (Default; `--without-functions aidev`) |
-| `tool` | `catalog`, `package-metadata`, `oss`, `gitignore`, `bun`, `changelog`, `release`, `biome`, `lint`, `bun-build`, `typescript`, `test`, `fallow` (Default; `--without-functions fallow`), `clean-build`, `todo`, `docs`, `git-hooks`, `aidev` |
+| `tool` | `catalog`, `package-metadata`, `oss`, `gitignore`, `bun`, `changelog`, `release`, `biome`, `lint`, `bun-build`, `typescript`, `test`, `fallow` (Default; `--without-functions fallow`), `clean-build`, `todo`, `docs`, `git-hooks`, `aidev` (Default; `--without-functions aidev`) |
 | `agent-skill` | `catalog`, `package-metadata`, `oss`, `gitignore`, `bun`, `citation`, `changelog`, `release`, `biome`, `lint`, `skill-toolkit`, `skill-starter`, `typescript`, `test`, `clean-build`, `todo`, `docs`, `git-hooks`, `evals` (Opt-in; `--with-functions evals`; `--without-functions evals`; `--preset all`), `aidev` (Default; `--without-functions aidev`) |
 <!-- capability-inventory:end -->
 
@@ -98,10 +98,8 @@ Notes:
   dependency update must be visible to compiler-policy reconciliation on the first pass.
   The generated inventory follows `src/composition/profiles.ts` execution order.
 - `evals` is enabled by `--preset all` or `--with evals`, never by default.
-- `aidev` is composed in every kind. `library`, `forge-app`, and `agent-skill` select
-  separate authored `AGENTS.md` templates and can exclude them with `--without aidev`.
-  `tool` has an explicit init no-op. Update and validate are explicit
-  no-ops in every kind.
+- Each kind selects an authored `AGENTS.md` template by default and can exclude
+  it with `--without aidev`. Update and validate are explicit no-ops in every kind.
 - `tool` and `agent-skill` are **new kinds** with no `init-repo` counterpart; their
   compositions above are provisional and should be revisited after first use.
   `agent-skill` is derived from `agent-skills-toolkit`; the toolkit-specific

@@ -173,7 +173,7 @@ Missing files or prerequisites can also cause a validator to skip or fail.
 | `tool`, `agent-skill` | `bun` | Required | [Bun](https://bun.com/docs) — Runs TypeScript tools, installs dependencies, and executes package scripts. | Seed the Bun packageManager pin and bunfig.toml with the public registry and Bun script runtime; no Node version or type pin. | Maintain the Bun packageManager pin and derive package license from catalog; preserve owner-managed Bun configuration and existing Node files. | Parse bunfig.toml as TOML without starting Bun, loading preloads, or installing dependencies; syntax validation does not check Bun option semantics. |
 | `tool` | `bun-build` | Required | [Bun compiler](https://bun.com/docs/bundler/executables) — Compiles a TypeScript CLI into a standalone executable for the current platform. | **No-op:** Bun build owns no source files; its package.json contribution supplies binary compilation from src/index.ts to dist/cli. | **No-op:** Bun build owns no files; its package.json contribution enforces the binary build command without compiling source. | **No-op:** Bun compilation executes source bundling and emits a binary; it belongs to the build workflow, not configuration validation. |
 | `tool`, `agent-skill` | `git-hooks` | Required | [Lefthook](https://lefthook.dev/) — Runs Git hooks from lefthook.yml, with pre-push delegating to the check script.<br>[Gitleaks](https://github.com/gitleaks/gitleaks) — Scans staged changes for secrets in the pre-commit hook; install separately. | Seed Lefthook, prepare, and lefthook.yml delegating pre-push to check. | **No-op:** Hook configuration is owner-managed after init; its package.json contribution enforces prepare and keeps the seeded Lefthook dependency fresh. | Run lefthook validate with isolated Git metadata; never install or execute hooks. |
-| `tool` | `aidev` | Required | [AGENTS.md](https://agents.md/) — Gives coding agents repository-specific instructions; human guidance, not executable config. | **No-op:** No authored agent guidance is selected for this project kind. | **No-op:** Agent guidance is init-only and owner-managed; update preserves edits and does not restore a deleted AGENTS.md. | **No-op:** AGENTS.md is human guidance, not consuming-tool configuration; checking referenced scripts would check guidance policy, not tool acceptance. |
+| `tool` | `aidev` | Default; `--without-functions aidev` | [AGENTS.md](https://agents.md/) — Gives coding agents repository-specific instructions; human guidance, not executable config. | Seed authored agent guidance from templates/aidev/tool in AGENTS.md. | **No-op:** Agent guidance is init-only and owner-managed; update preserves edits and does not restore a deleted AGENTS.md. | **No-op:** AGENTS.md is human guidance, not consuming-tool configuration; checking referenced scripts would check guidance policy, not tool acceptance. |
 | `agent-skill` | `citation` | Required | [Citation File Format](https://citation-file-format.github.io/) — Lets people and tools cite the project from machine-readable metadata. | Seed CITATION.cff from the package name, description, version, and owner, with the catalog license. | **No-op:** Citation metadata is owner-managed after init, including deletion; update never overwrites authors, version, or abstract. | **No-op:** CITATION.cff schema validation needs cffconvert, which Drop Calf's tool containers do not run; the agent-skills-toolkit validate-cff check covers it once installed. |
 | `agent-skill` | `skill-toolkit` | Required | [agent-skills-toolkit](https://github.com/ibuchanan/agent-skills-toolkit) — Scaffolds skills under skills/ and checks SKILL.md frontmatter, references, and prompts. | **No-op:** Skill toolkit owns no files; skills are created with skill:new, and its package.json contribution supplies the toolkit dependency and scripts. | **No-op:** Skill toolkit owns no files; its package.json contribution enforces the skill scripts, and the toolkit GitHub reference is owner-managed. | **No-op:** Skill toolkit has no repository-local configuration to validate; skill checks belong to the lint workflow, not capability validation. |
 | `agent-skill` | `skill-starter` | Required | [Agent Skills](https://agentskills.io/) — Defines the SKILL.md package format that the starter skill, its spec, and the scripts follow. | Seed src/scripts with one Bun script, its test, the first skill under skills/, and that skill's spec in the agent-skills-toolkit style. | **No-op:** Skills, specs, scripts, and tests are owner-managed after init, including deletions; update never restores the starter skill. | **No-op:** Skill structure is checked by the lint:check:skills producer from skill-toolkit, not by capability validation. |
@@ -917,16 +917,14 @@ immutable resolved versions.
 
 ### `aidev`
 
-Agent guidance is a capability in every kind's ordered composition. `library`
-and `forge-app` select separate authored `AGENTS.md` templates through the
-shared implementation's `guidance` option. Other kinds have an explicit init
-no-op reason. All guidance is starting text owned by the
-repository after initialization; there is no Drop Calf-maintained content block.
+Each kind selects an authored `AGENTS.md` template through the shared
+capability's `guidance` option. Each template names the package manager and
+its iteration and handoff checks. The repository owns the guidance after
+initialization; there is no Drop Calf-maintained content block.
 - **init** seeds the selected guidance during first-time setup, replacing any
   scaffolder guidance removed by scaffold preparation. It is enabled by default
-  on `library`, `forge-app`, and `agent-skill`; `--without aidev` excludes the
-  capability from all three passes. Explicit `--with aidev` remains invalid. `tool`
-  init is a no-op: "No authored agent guidance is selected for this project kind."
+  for every kind; `--without aidev` excludes the capability from all three
+  passes. Explicit `--with aidev` remains invalid.
 - **update** is a no-op: "Agent guidance is init-only and owner-managed; update
   preserves edits and does not restore a deleted AGENTS.md." No marked block is
   maintained, and update does not create a missing guidance file.

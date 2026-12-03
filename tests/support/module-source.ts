@@ -6,6 +6,7 @@ import {
   AGENT_SKILL_AIDEV_TEMPLATE,
   AIDEV_TEMPLATE,
   LIBRARY_AIDEV_TEMPLATE,
+  TOOL_AIDEV_TEMPLATE,
 } from "../../src/capabilities/aidev.ts";
 import { BIOME_TEMPLATE } from "../../src/capabilities/biome.ts";
 import { BUN_TEMPLATE } from "../../src/capabilities/bun.ts";
@@ -136,6 +137,7 @@ export function mockModuleSource(
     [AIDEV_TEMPLATE, mockDirectory(aidevTemplates())],
     [LIBRARY_AIDEV_TEMPLATE, mockDirectory(aidevTemplates("library"))],
     [AGENT_SKILL_AIDEV_TEMPLATE, mockDirectory(aidevTemplates("agent-skill"))],
+    [TOOL_AIDEV_TEMPLATE, mockDirectory(aidevTemplates("tool"))],
     [CATALOG_TEMPLATE, mockDirectory(catalogTemplates())],
     ["templates/docs", mockDirectory(docs)],
     [FORGE_DOCS_TEMPLATE, mockDirectory(forgeDocsTemplates())],
