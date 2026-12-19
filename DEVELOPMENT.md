@@ -8,45 +8,19 @@ as well as current implementation contracts.
 
 ## Set up a fresh clone
 
-Install [Bun](https://bun.com), the
-[Dagger CLI](https://docs.dagger.io/install/), and
-[Podman](https://podman.io/docs/installation). Podman is the preferred local
-container runtime for Dagger. On macOS with Homebrew, install the CLI tools
-with `brew install podman dagger` (and install Bun separately).
+Install [Bun](https://bun.com). On macOS, follow the prerequisite guides for
+[Homebrew](docs/how-to/install-homebrew.md),
+[Apple Container](docs/how-to/install-apple-container.md), and
+[Dagger](docs/how-to/install-dagger.md). Apple Container is the default on
+Apple silicon; [Podman](docs/how-to/install-podman.md) is an opt-in fallback.
+On other platforms, see the [Dagger installation guide](https://docs.dagger.io/install/).
 
 Local lint-runner tests also need Node 24.15.0 or later within Node 24, and
 npm 10 or later, on PATH. These are the `npm-run-all2` 9.x requirements for the
 generated Node 24 baseline; use a current Node 24 release in generated projects.
 
-After cloning, run these commands from the repository root. On macOS, Podman
-uses a VM; initialize it once, then start it for each new session if it is not
-already running:
-
-```bash
-podman machine init
-podman machine start
-podman info
-```
-
-Skip `podman machine init` if `podman machine list` already shows a machine;
-skip `podman machine start` if it is already running. Before invoking Dagger,
-set the runner host in your shell (or add this snippet to your shell startup
-file). This uses the installed Homebrew Dagger version for the Podman engine
-image:
-
-<!-- markdownlint-disable MD013 -->
-```bash
-if [[ -x "$(command -v dagger)" && -x "$(command -v podman)" ]]; then
-    version=$(brew list --versions dagger)
-    if [[ -n "$version" ]]; then
-        export _EXPERIMENTAL_DAGGER_RUNNER_HOST="image+podman://registry.dagger.io/engine:v${version#* }"
-    fi
-fi
-```
-<!-- markdownlint-enable MD013 -->
-
-This snippet assumes Bash or Zsh and Homebrew. The export must be active in the
-same shell that runs Dagger. Then install dependencies and load the module:
+After starting the engine and selecting it in your shell, install dependencies
+and load the module from the repository root:
 
 ```bash
 bun install
@@ -54,9 +28,8 @@ dagger -m . call init --help
 ```
 
 Loading the module does not generate the TypeScript bindings; `dagger generate
---dagger-typescript-sdk -y` does (see below). If Dagger cannot connect, confirm
-that `podman info` succeeds and that the runner host is set in the current
-shell.
+--dagger-typescript-sdk -y` does (see below). If Dagger cannot connect, use the
+[readiness checks](docs/how-to/install-dagger.md#confirm-readiness).
 
 ## Development loop
 

@@ -40,10 +40,29 @@ in the [specifications](specs/00-drop-calf-overview.md) are not all implemented.
 ## Set up a new Forge app
 
 You need the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/),
-the [Dagger CLI](https://docs.dagger.io/install/) with a running engine, and
-npm. Drop Calf needs Dagger 1.0 beta 18 or later and is tested with
-`v1.0.0-beta.23`; older releases, including 0.21, are not supported. Dagger
-fetches Drop Calf from GitHub, so you do not need a checkout of this repository.
+npm, and Dagger `v1.0.0-beta.1` or later. Dagger fetches Drop Calf from GitHub,
+so you do not need a checkout of this repository.
+
+On macOS, follow the prerequisite guides:
+[install Homebrew](docs/how-to/install-homebrew.md),
+[install Apple Container](docs/how-to/install-apple-container.md) (or
+[use Podman as a fallback](docs/how-to/install-podman.md)), and
+[install and configure Dagger](docs/how-to/install-dagger.md).
+
+For the quickest setup on macOS, run [`drop-calf-init.sh`](scripts/drop-calf-init.sh)
+from the new app directory after step 1. The script applies changes directly,
+so use the manual commands below if you want to preview them first. Run
+`npm install` after the script finishes, then continue at step 4.
+
+```bash
+# Save the linked script locally, then run it from your new app directory.
+DROP_CALF_OWNER=your-staff-id bash /path/to/drop-calf-init.sh forge-app
+```
+
+On Apple silicon, the script starts the default Apple Container engine if
+needed. Leave the runner unset to use that default; start any explicitly
+selected runner yourself. For the manual commands, have Dagger connected to a
+running engine before continuing.
 1. Create the app. `forge create` registers it in your developer space and
    supplies `manifest.yml` and `src/`:
 
