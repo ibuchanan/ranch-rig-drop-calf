@@ -8,14 +8,13 @@ import {
   PRELINT_SCRIPTS,
   prelint,
 } from "../../src/capabilities/prelint.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import {
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 

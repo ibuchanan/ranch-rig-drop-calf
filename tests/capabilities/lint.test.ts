@@ -15,12 +15,12 @@ import {
 } from "../../src/capabilities/lint.ts";
 import {
   blueprintFor,
-  buildProject,
   PROFILES,
   resolveProfile,
 } from "../../src/composition/profiles.ts";
 import { updateCapabilities } from "../../src/core/capability.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory } from "../support/module-source.ts";
 

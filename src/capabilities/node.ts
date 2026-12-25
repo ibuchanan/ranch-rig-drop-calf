@@ -4,8 +4,11 @@ import type { Capability, Validation } from "../core/capability.ts";
 import { PrerequisiteError, ValidationError } from "../core/errors.ts";
 import { ensureFile } from "../core/files.ts";
 import { isPlainObject } from "../core/guards.ts";
-import { updatePackageLicense } from "../core/license.ts";
-import { editPackageJson, readPackageJson } from "../core/package-json.ts";
+import {
+  editPackageJson,
+  readPackageJson,
+  updatePackageLicense,
+} from "../core/package-json.ts";
 import { templateTree } from "../core/templates.ts";
 import { nodeContainer, REPOSITORY, runTool } from "../core/tool-run.ts";
 import { NODE_MAJOR, TOOL_VERSIONS } from "../core/versions.ts";

@@ -13,9 +13,8 @@ import {
   readCatalogLicense,
   renderCatalog,
 } from "../../src/capabilities/catalog.ts";
-import { buildProject, PROFILES } from "../../src/composition/profiles.ts";
+import { PROFILES } from "../../src/composition/profiles.ts";
 import {
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
@@ -25,7 +24,11 @@ import {
   ValidationError,
 } from "../../src/core/errors.ts";
 import { DropCalf } from "../../src/index.ts";
-import { verb } from "../support/capability-fixtures.ts";
+import {
+  buildProject,
+  noOpReasons,
+  verb,
+} from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
 

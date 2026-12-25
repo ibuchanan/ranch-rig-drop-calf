@@ -3,13 +3,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrerequisiteError, ValidationError } from "../../src/core/errors.ts";
 import { git } from "../../src/core/git.ts";
+import type { RepositoryResult } from "../../src/core/repository-git.ts";
 import {
   finishRepository,
   INIT_COMMIT,
   INITIAL_COMMIT,
   prepareRepository,
 } from "../../src/core/repository-git.ts";
-import type { RepositoryResult } from "../../src/core/repository-types.ts";
 import { repositoryWorkspaces } from "../support/repository-fixtures.ts";
 
 const workspace = repositoryWorkspaces();

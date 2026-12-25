@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { BUN_TEST_SCRIPTS } from "../../src/capabilities/bun-testing.ts";
 import { CHECK_COMMAND, LINT_COMMAND } from "../../src/capabilities/lint.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { templateFiles } from "../support/templates-source.ts";
 
 test("Forge apps expose Vitest test, watch and coverage commands on an empty starter", () => {

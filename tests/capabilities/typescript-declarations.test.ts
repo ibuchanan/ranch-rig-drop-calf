@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { typeScriptToolchain } from "../../src/capabilities/typescript.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
-import { runUpdate } from "../support/capability-fixtures.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
@@ -20,10 +22,9 @@ test("TypeScript enforces declaration emission and keeps owner compiler settings
         ],
       ]),
     );
-    const output = await runUpdate(
+    const output = await updateCapabilities(input, [
       typeScriptToolchain({ ownsBuild: false }),
-      input,
-    );
+    ]);
     const contents = await output.file("tsconfig.declarations.json").contents();
     expect(contents).toContain("// owner note");
     const { parseConfigFileTextToJson } = await import("typescript");
@@ -45,11 +46,13 @@ test("TypeScript enforces declaration emission and keeps owner compiler settings
       JSON.parse(await output.file("package.json").contents()).scripts.build,
     ).toBe("sh scripts/build.sh");
     expect(
-      await runUpdate(typeScriptToolchain({ ownsBuild: false }), output),
+      await updateCapabilities(output, [
+        typeScriptToolchain({ ownsBuild: false }),
+      ]),
     ).toBe(output);
     const removed = output.withNewFile("package.json", "{}");
     expect(
-      await (await runUpdate(typeScriptToolchain(), removed))
+      await (await updateCapabilities(removed, [typeScriptToolchain()]))
         .file("tsconfig.declarations.json")
         .contents(),
     ).toBe(contents);

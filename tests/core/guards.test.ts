@@ -10,7 +10,7 @@ test("enforce throws the first failing guard's message and skips later guards", 
         evaluated.push("a");
         return false;
       },
-      failure: "a",
+      failure: () => "a",
     },
     {
       fails: (n) => {
@@ -24,7 +24,7 @@ test("enforce throws the first failing guard's message and skips later guards", 
         evaluated.push("c");
         return true;
       },
-      failure: "c",
+      failure: () => "c",
     },
   ];
   expect(() => enforce(2, guards)).toThrow("b saw 2");
@@ -38,17 +38,17 @@ test("enforce throws a taxonomy failure as-is", () => {
     discovered: "already exists",
     remedy: "use update instead",
   });
-  expect(() => enforce(0, [{ fails: () => true, failure }])).toThrow(
-    ConflictError,
-  );
-  expect(() => enforce(0, [{ fails: () => true, failure }])).toThrow(
-    failure.message,
-  );
+  expect(() =>
+    enforce(0, [{ fails: () => true, failure: () => failure }]),
+  ).toThrow(ConflictError);
+  expect(() =>
+    enforce(0, [{ fails: () => true, failure: () => failure }]),
+  ).toThrow(failure.message);
 });
 
 test("enforce returns quietly when every guard passes", () => {
   expect(() =>
-    enforce(0, [{ fails: () => false, failure: "no" }]),
+    enforce(0, [{ fails: () => false, failure: () => "no" }]),
   ).not.toThrow();
   expect(() => enforce(0, [])).not.toThrow();
 });

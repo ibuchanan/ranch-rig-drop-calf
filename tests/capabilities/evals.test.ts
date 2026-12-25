@@ -7,13 +7,15 @@ import {
   EVALS_SCRIPTS,
   evals,
 } from "../../src/capabilities/evals.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { EVALS_TEMPLATE } from "../../src/core/templates.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
+import { buildProject, runInit, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
@@ -202,7 +204,7 @@ test("evals update owns only the tool and scripts, preserving every edited seed 
   files.set("bun.lock", "owner lockfile\n");
   const input = mockDirectory(files);
   const before = [...input.files];
-  const output = await runUpdate(evals(), input);
+  const output = await updateCapabilities(input, [evals()]);
   const pkg = JSON.parse(await output.file("package.json").contents());
   expect(pkg).toEqual({
     name: "owner-name",
@@ -214,7 +216,7 @@ test("evals update owns only the tool and scripts, preserving every edited seed 
     if (path !== "package.json")
       expect(await output.file(path).contents()).toBe(contents);
   expect([...input.files]).toEqual(before);
-  expect(await runUpdate(evals(), output)).toBe(output);
+  expect(await updateCapabilities(output, [evals()])).toBe(output);
 });
 
 test("top-level update requires explicit evals selection, preserves edits and deletions, and never auto-detects", async () => {

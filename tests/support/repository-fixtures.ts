@@ -1,4 +1,4 @@
-import type { RepositoryOptions } from "../../src/core/repository-types.ts";
+import type { RepositoryOptions } from "../../src/core/repository-policy.ts";
 import { scratchRoots } from "./e2e.ts";
 
 // Call once per suite so cleanup state is never shared between suites.

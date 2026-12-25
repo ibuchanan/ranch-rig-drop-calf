@@ -4,11 +4,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Directory, dag } from "@dagger.io/dagger";
 import { bunTesting } from "../../src/capabilities/bun-testing.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate } from "../support/capability-fixtures.ts";
+import { runInit } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 const scripts = {
@@ -17,7 +20,8 @@ const scripts = {
   "test:coverage": "bun test --coverage --pass-with-no-tests",
 };
 
-const update = (directory: Directory) => runUpdate(bunTesting(), directory);
+const update = (directory: Directory) =>
+  updateCapabilities(directory, [bunTesting()]);
 
 test("Bun init and validate are explicit no-ops, without seeding or executing owner tests", async () => {
   const capability = bunTesting();

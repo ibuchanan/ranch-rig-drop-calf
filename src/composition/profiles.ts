@@ -219,24 +219,6 @@ export function resolveProfile(
   );
 }
 
-/** Resolve the selection, then build its blueprint. */
-export function buildProject(
-  profile: string | undefined,
-  packageName: string,
-  owner: string,
-  description = "",
-  withFunctions: string[] = [],
-  withoutFunctions: string[] = [],
-  preset?: string,
-): ProjectBlueprint {
-  return blueprintFor(
-    resolveProfile(profile, withFunctions, withoutFunctions, preset),
-    packageName,
-    owner,
-    description,
-  );
-}
-
 /** Build the blueprint for an already-resolved capability selection. */
 export function blueprintFor(
   capabilities: readonly Capability[],

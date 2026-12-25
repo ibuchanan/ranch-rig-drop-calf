@@ -1,8 +1,7 @@
 import { expect, test } from "bun:test";
 import { parse } from "yaml";
 import { CITATION_FILE, citation } from "../../src/capabilities/citation.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { noOpReasons } from "../../src/core/capability.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 
 test("citation owns CITATION.cff and leaves update and validate as explained no-ops", () => {
   expect(noOpReasons([citation()]).map(({ verb }) => verb)).toEqual([

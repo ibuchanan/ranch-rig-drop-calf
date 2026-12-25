@@ -1,6 +1,14 @@
 import { InvalidOptionsError, ValidationError } from "./errors.ts";
 import { git } from "./git.ts";
-import type { RepositoryOptions } from "./repository-types.ts";
+
+export type RepositoryOptions = {
+  operation: "init" | "update";
+  branch: string;
+  authorName: string;
+  authorEmail: string;
+  remoteUrl?: string;
+  provenance?: string;
+};
 
 /** Why a remote URL is unacceptable, or undefined when it is fine. */
 function remoteProblem(url: string): string | undefined {

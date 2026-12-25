@@ -5,13 +5,13 @@ import {
   reconcileForgeRuntime,
 } from "../../src/capabilities/forge-manifest.ts";
 import { NODE_NVMRC } from "../../src/capabilities/node.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import { ConflictError, ParseError } from "../../src/core/errors.ts";
 import {
   mergeScaffoldPackage,
   scaffoldName,
 } from "../../src/core/package-json.ts";
 import { DropCalf } from "../../src/index.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 const NODE_FORGE_RUNTIME = forgeRuntimeFromNvmrc(NODE_NVMRC);

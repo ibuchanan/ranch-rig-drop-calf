@@ -18,10 +18,10 @@ import {
 import { updateCapabilities, validateCapabilities } from "./core/capability.ts";
 import { ConflictError, InvalidOptionsError } from "./core/errors.ts";
 import { carryFile, firstExisting, readOptionalFile } from "./core/files.ts";
-import { INIT_MARKERS } from "./core/init-markers.ts";
 import { mergeScaffoldPackage, scaffoldName } from "./core/package-json.ts";
 import { renderToDirectory } from "./core/project.ts";
 import { repositoryWorkflow } from "./core/repository.ts";
+import { INIT_MARKERS } from "./core/repository-git.ts";
 import { seedTemplates } from "./core/templates.ts";
 
 /** Commit trailer recording which Drop Calf source and selection produced a change. */

@@ -6,7 +6,6 @@ import {
   CHANGELOG_TEMPLATE,
   changelogToolchain,
 } from "../../src/capabilities/changelog.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import {
   updateCapabilities,
   validateCapabilities,
@@ -15,7 +14,7 @@ import { ValidationError } from "../../src/core/errors.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
+import { buildProject, runInit, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
@@ -104,7 +103,7 @@ test("init and update use the selected pin without claiming unrelated package fi
 
 test("update contributes only the changelog script, never missing cliff.toml or CHANGELOG.md", async () => {
   const input = mockDirectory(new Map([["package.json", "{}"]]));
-  const output = await runUpdate(changelogToolchain(), input);
+  const output = await updateCapabilities(input, [changelogToolchain()]);
   expect(JSON.parse(await output.file("package.json").contents())).toEqual({
     scripts: { changelog: CHANGELOG_COMMAND },
   });
@@ -122,9 +121,9 @@ test.each([
   '{"devDependencies":null}',
 ])("update rejects an unsafe package without writes: %s", async (contents) => {
   const input = mockDirectory(new Map([["package.json", contents]]));
-  await expect(runUpdate(changelogToolchain(), input)).rejects.toThrow(
-    "package.json",
-  );
+  await expect(
+    updateCapabilities(input, [changelogToolchain()]),
+  ).rejects.toThrow("package.json");
   expect(await input.file("package.json").contents()).toBe(contents);
 });
 

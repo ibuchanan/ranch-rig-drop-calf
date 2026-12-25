@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { buildProject } from "../../src/composition/profiles.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { daggerCall, scratchRoots } from "../support/e2e.ts";
 
 const scratchRoot = scratchRoots(afterAll);

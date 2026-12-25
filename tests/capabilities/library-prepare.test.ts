@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { buildProject } from "../../src/composition/profiles.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 
 const repo = join(import.meta.dir, "../..");
 

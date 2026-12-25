@@ -2,7 +2,7 @@ import type { Directory } from "@dagger.io/dagger";
 import { parse as parseToml } from "smol-toml";
 import { type Capability, noOp, type Validation } from "../core/capability.ts";
 import { ParseError } from "../core/errors.ts";
-import { updatePackageLicense } from "../core/license.ts";
+import { updatePackageLicense } from "../core/package-json.ts";
 import { templateTree } from "../core/templates.ts";
 import { TOOL_VERSIONS } from "../core/versions.ts";
 import { readCatalogLicense } from "./catalog.ts";

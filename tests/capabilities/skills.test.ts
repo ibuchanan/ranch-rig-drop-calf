@@ -8,13 +8,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { skills } from "../../src/capabilities/skills.ts";
-import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import { noOpReasons } from "../../src/core/capability.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import { updatePackage } from "../../src/core/package-json.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { mockDirectory } from "../support/module-source.ts";
 
 test.each(["forge-app"])("%s links installed skills during prepare", (kind) => {

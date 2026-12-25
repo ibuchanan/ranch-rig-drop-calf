@@ -1,12 +1,9 @@
 import { expect, spyOn, test } from "bun:test";
 import { dag } from "@dagger.io/dagger";
-import {
-  buildProject,
-  PROFILES,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import { type Capability, noOpReasons } from "../../src/core/capability.ts";
+import { PROFILES, resolveProfile } from "../../src/composition/profiles.ts";
+import type { Capability } from "../../src/core/capability.ts";
 import { DropCalf } from "../../src/index.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { outputOwners, packageOutputs } from "../support/ownership-ledger.ts";
 

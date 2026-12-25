@@ -26,13 +26,14 @@ import {
   TYPESCRIPT_BUN_TEMPLATE,
   TYPESCRIPT_TEMPLATE,
 } from "../../src/capabilities/typescript.ts";
-import { buildProject, PROFILES } from "../../src/composition/profiles.ts";
+import { PROFILES } from "../../src/composition/profiles.ts";
 import { type Capability, noOp } from "../../src/core/capability.ts";
 import {
   EVALS_TEMPLATE,
   seedTemplates,
   templateTree,
 } from "../../src/core/templates.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 
 const kinds = ["library", "forge-app", "tool", "agent-skill"];
 

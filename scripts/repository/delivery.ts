@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { ConflictError, ValidationError } from "../../src/core/errors.ts";
 import { git, optionalGit } from "../../src/core/git.ts";
 import { enforce, type Guard, withEnv } from "../../src/core/guards.ts";
-import type { RepositoryResult } from "../../src/core/repository-types.ts";
+import type { RepositoryResult } from "../../src/core/repository-git.ts";
 import { inspectCheckout, sourceFingerprint } from "./checkout.ts";
 
 type Expected = { branch: string; head?: string; fingerprint: string };

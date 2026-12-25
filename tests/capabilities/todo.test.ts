@@ -3,8 +3,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TODO_COMMAND, todo } from "../../src/capabilities/todo.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { kinds, runUpdate } from "../support/capability-fixtures.ts";
+import { updateCapabilities } from "../../src/core/capability.ts";
+import { buildProject, kinds } from "../support/capability-fixtures.ts";
 import { mockDirectory } from "../support/module-source.ts";
 
 const root = new URL("../../.scratch/", import.meta.url).pathname;
@@ -22,7 +22,7 @@ test.each(kinds)(
         ],
       ]),
     );
-    expect(await runUpdate(todo(), input)).toBe(input);
+    expect(await updateCapabilities(input, [todo()])).toBe(input);
   },
 );
 

@@ -156,10 +156,10 @@ Entry point:
 - `src/core/project.ts`: `ProjectBlueprint` and Dagger directory rendering.
 - `src/core/package-json.ts`: `package.json` assembly from capability
   contributions
-  ([ADR 0002](docs/adr/0002-package-json-assembled-from-capability-contributions.md)).
-- `src/core/license.ts`: the OSS license constant and the `package.json.license`
-  write primitive, so runtime baselines derive the value without importing
-  another capability.
+  ([ADR 0002](docs/adr/0002-package-json-assembled-from-capability-contributions.md)),
+  plus the OSS license constant and the `package.json.license` write
+  primitive, so runtime baselines derive the value without importing another
+  capability.
 - `src/core/templates.ts`: `templateTree`, ordered seed steps, and the shared
   `EVALS_TEMPLATE` path other capabilities detect.
 - `src/core/tool-run.ts`: the containerized-tool runner and failure convention
@@ -219,10 +219,11 @@ Repository Git workflows share containerized init and update logic:
 
 - `src/core/repository.ts`: Dagger orchestration, recovery export, and publication.
 - `src/core/repository-git.ts`: Bun-executed Git prepare, finish, recover, and
-  publish stages, dispatched from one stage table.
-- `src/core/git.ts`, `repository-policy.ts`, `repository-types.ts`: isolated Git
-  execution, option and credential checks, and the options and result types. The
-  container mounts these beside `repository-git.ts`.
+  publish stages, dispatched from one stage table, with the result type and
+  init markers.
+- `src/core/git.ts`, `repository-policy.ts`: isolated Git execution, and option
+  and credential checks with the options type. The container mounts these
+  beside `repository-git.ts`.
 - `scripts/repository.ts`: local launcher entry point.
 - `scripts/repository/`: `checkout.ts` (source fingerprint and checkout preflight),
   `request.ts` (CLI parsing and Dagger arguments), and `delivery.ts` (bundle

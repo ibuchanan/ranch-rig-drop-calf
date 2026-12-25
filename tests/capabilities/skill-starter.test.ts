@@ -4,8 +4,7 @@ import {
   SKILL_STARTER_TEMPLATE,
   skillStarter,
 } from "../../src/capabilities/skill-starter.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { noOpReasons } from "../../src/core/capability.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { templateFiles } from "../support/templates-source.ts";
 
 test("skill starter seeds its tree and leaves update and validate as explained no-ops", () => {

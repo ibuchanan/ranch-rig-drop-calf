@@ -4,12 +4,9 @@ import {
   SKILL_TOOLKIT_SCRIPTS,
   skillToolkit,
 } from "../../src/capabilities/skill-toolkit.ts";
-import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import { noOpReasons } from "../../src/core/capability.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 
 test("skill toolkit has explicit no-op verbs with enumerable reasons", () => {
   const reasons = noOpReasons([skillToolkit()]);

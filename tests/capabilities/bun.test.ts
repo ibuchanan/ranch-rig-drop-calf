@@ -10,15 +10,15 @@ import { join } from "node:path";
 import { dag } from "@dagger.io/dagger";
 import ts from "typescript";
 import { bunBaseline } from "../../src/capabilities/bun.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { ParseError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runUpdate, verb } from "../support/capability-fixtures.ts";
+import { buildProject, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
@@ -112,7 +112,7 @@ test("Bun update maintains package manager and license without altering owner ru
       ...ownerFiles,
     ]),
   );
-  const output = await runUpdate(bunBaseline(), input);
+  const output = await updateCapabilities(input, [bunBaseline()]);
   expect(JSON.parse(await output.file("package.json").contents())).toEqual({
     ...pkg,
     packageManager: `bun@${TOOL_VERSIONS.bun}`,
@@ -120,11 +120,13 @@ test("Bun update maintains package manager and license without altering owner ru
   });
   for (const [path, contents] of ownerFiles)
     expect(await output.file(path).contents()).toBe(contents);
-  expect(await runUpdate(bunBaseline(), output)).toBe(output);
+  expect(await updateCapabilities(output, [bunBaseline()])).toBe(output);
   const empty = mockDirectory();
-  expect(await runUpdate(bunBaseline(), empty)).toBe(empty);
+  expect(await updateCapabilities(empty, [bunBaseline()])).toBe(empty);
   await expect(
-    runUpdate(bunBaseline(), mockDirectory(new Map([["package.json", "{}"]]))),
+    updateCapabilities(mockDirectory(new Map([["package.json", "{}"]])), [
+      bunBaseline(),
+    ]),
   ).rejects.toThrow("catalog-info.yaml");
 });
 

@@ -3,11 +3,13 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BIOME_SCRIPTS, biomeToolchain } from "../../src/capabilities/biome.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { ParseError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
-import { runUpdate, verb } from "../support/capability-fixtures.ts";
+import { buildProject, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory } from "../support/module-source.ts";
@@ -116,8 +118,8 @@ test.each(kinds)(
     );
     const { spy, commands } = mockContainer();
     try {
-      expect(await runUpdate(capability, input)).toBe(input);
-      expect(await runUpdate(capability, input)).toBe(input);
+      expect(await updateCapabilities(input, [capability])).toBe(input);
+      expect(await updateCapabilities(input, [capability])).toBe(input);
       expect(commands).toContainEqual([
         "biome",
         "migrate",
@@ -156,7 +158,7 @@ test.each(["biome.json", "biome.jsonc"])(
     const before = [...input.files];
     const { spy, reads } = mockContainer({ transform: () => migrated });
     try {
-      const output = await runUpdate(biomeToolchain(), input);
+      const output = await updateCapabilities(input, [biomeToolchain()]);
       expect(JSON.parse(await output.file("package.json").contents())).toEqual({
         ...pkg,
         devDependencies: {
@@ -170,7 +172,7 @@ test.each(["biome.json", "biome.jsonc"])(
         expect(await output.file(owner).contents()).toBe(
           input.files.get(owner) ?? "",
         );
-      expect(await runUpdate(biomeToolchain(), output)).toBe(output);
+      expect(await updateCapabilities(output, [biomeToolchain()])).toBe(output);
       expect(reads).toEqual([`/repo/${path}`, `/repo/${path}`]);
       expect([...input.files]).toEqual(before);
     } finally {
@@ -182,9 +184,9 @@ test.each(["biome.json", "biome.jsonc"])(
 test("update seeds missing package sections but never missing config or EditorConfig", async () => {
   const { spy, commands } = mockContainer();
   try {
-    const output = await runUpdate(
-      biomeToolchain(),
+    const output = await updateCapabilities(
       mockDirectory(new Map([["package.json", "{}"]])),
+      [biomeToolchain()],
     );
     expect(JSON.parse(await output.file("package.json").contents())).toEqual({
       scripts: BIOME_SCRIPTS,
@@ -203,9 +205,9 @@ test.each(["{", "[]", "null"])(
     const { spy, commands } = mockContainer();
     try {
       await expect(
-        runUpdate(
-          biomeToolchain(),
+        updateCapabilities(
           mockDirectory(new Map([["biome.jsonc", contents]])),
+          [biomeToolchain()],
         ),
       ).rejects.toThrow(ParseError);
       expect(commands).toEqual([]);
@@ -228,7 +230,7 @@ test("root JSON takes precedence over JSONC and custom pins apply to both update
   );
   const { spy, reads, commands } = mockContainer();
   try {
-    const output = await runUpdate(biomeToolchain(), input);
+    const output = await updateCapabilities(input, [biomeToolchain()]);
     expect(
       JSON.parse(await output.file("package.json").contents()).devDependencies[
         "@biomejs/biome"
@@ -319,7 +321,7 @@ test("migration and validation retain tool diagnostics without changing the inpu
   const { spy } = mockContainer({ failure });
   const input = mockDirectory(new Map([["biome.jsonc", "{}"]]));
   try {
-    await expect(runUpdate(biomeToolchain(), input)).rejects.toThrow(
+    await expect(updateCapabilities(input, [biomeToolchain()])).rejects.toThrow(
       "biome: migration execution failed: unknown configuration key",
     );
     expect(await validateCapabilities(input, [biomeToolchain()])).toEqual([

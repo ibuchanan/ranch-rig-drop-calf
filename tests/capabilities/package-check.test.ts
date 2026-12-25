@@ -3,16 +3,13 @@ import { type Directory, dag } from "@dagger.io/dagger";
 import { parse } from "yaml";
 import { CHECK_COMMAND } from "../../src/capabilities/lint.ts";
 import { packageCheck } from "../../src/capabilities/package-check.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import {
-  noOpReasons,
+  updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runUpdate } from "../support/capability-fixtures.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 test("generated library includes package checks in check and pre-push delegates to it", async () => {
@@ -126,10 +123,10 @@ test("update creates the checker script, not owner configuration", async () => {
   try {
     const capability = packageCheck();
     const input = mockDirectory(new Map([["package.json", "{}"]]));
-    const output = await runUpdate(capability, input);
+    const output = await updateCapabilities(input, [capability]);
     expect(await output.exists("scripts/pack-check.sh")).toBe(true);
     expect(await output.exists(".attw.json")).toBe(false);
-    expect(await runUpdate(capability, output)).toBe(output);
+    expect(await updateCapabilities(output, [capability])).toBe(output);
   } finally {
     source.mockRestore();
   }

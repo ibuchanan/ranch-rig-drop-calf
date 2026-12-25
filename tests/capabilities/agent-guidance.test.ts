@@ -2,21 +2,22 @@ import { expect, spyOn, test } from "bun:test";
 import { type Directory, dag } from "@dagger.io/dagger";
 import { AIDEV_TEMPLATE } from "../../src/capabilities/aidev.ts";
 import {
-  buildProject,
   type ProjectKind,
   resolveProfile,
 } from "../../src/composition/profiles.ts";
 import { applyPreclean } from "../../src/composition/scaffold.ts";
-import {
-  noOpReasons,
-  validateCapabilities,
-} from "../../src/core/capability.ts";
+import { validateCapabilities } from "../../src/core/capability.ts";
 import { InvalidOptionsError } from "../../src/core/errors.ts";
 import { readOptionalFile } from "../../src/core/files.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { seedTemplates } from "../../src/core/templates.ts";
 import { DropCalf } from "../../src/index.ts";
-import { capabilityOf, runInit } from "../support/capability-fixtures.ts";
+import {
+  buildProject,
+  capabilityOf,
+  noOpReasons,
+  runInit,
+} from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
 

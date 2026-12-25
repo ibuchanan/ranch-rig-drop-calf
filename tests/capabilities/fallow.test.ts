@@ -2,9 +2,9 @@ import { expect, spyOn, test } from "bun:test";
 import { dag } from "@dagger.io/dagger";
 import { FALLOW_SCRIPT } from "../../src/capabilities/fallow.ts";
 import { resolveProfile } from "../../src/composition/profiles.ts";
-import { noOpReasons } from "../../src/core/capability.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
+import { noOpReasons } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 for (const kind of ["library", "tool"]) {

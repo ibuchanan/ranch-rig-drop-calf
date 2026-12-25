@@ -9,14 +9,17 @@ import {
 } from "../../src/capabilities/forge-manifest.ts";
 import { resolveProfile } from "../../src/composition/profiles.ts";
 import {
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
 import { ParseError, PrerequisiteError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { capabilityOf, verb } from "../support/capability-fixtures.ts";
+import {
+  capabilityOf,
+  noOpReasons,
+  verb,
+} from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 

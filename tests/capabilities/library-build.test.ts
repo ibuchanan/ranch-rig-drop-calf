@@ -6,10 +6,7 @@ import {
   LIBRARY_BUILD_SCRIPT,
   libraryBuild,
 } from "../../src/capabilities/library-build.ts";
-import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import {
   updateCapabilities,
   validateCapabilities,
@@ -17,7 +14,7 @@ import {
 import { ConflictError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runUpdate } from "../support/capability-fixtures.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
 
@@ -114,7 +111,9 @@ test("update enforces pipeline and formats while preserving owner entries and pu
         ["bun.lock", "owner lockfile"],
       ]),
     );
-    const output = (await runUpdate(libraryBuild(), input)) as typeof input;
+    const output = (await updateCapabilities(input, [
+      libraryBuild(),
+    ])) as typeof input;
     const updated = JSON.parse(await output.file("package.json").contents());
     pkg.scripts.build = LIBRARY_BUILD_COMMAND;
     pkg.devDependencies.tsdown = TOOL_VERSIONS.tsdown;
@@ -135,7 +134,7 @@ test("update enforces pipeline and formats while preserving owner entries and pu
       expect(await output.file(path).contents()).toEqual(
         input.files.get(path) ?? "",
       );
-    expect(await runUpdate(libraryBuild(), output)).toBe(output);
+    expect(await updateCapabilities(output, [libraryBuild()])).toBe(output);
   } finally {
     source.mockRestore();
   }
@@ -147,12 +146,14 @@ test("missing policy files are restored; owner config deletions are retained", a
     const config =
       '{ "entry": {"custom":"./src/custom.ts"}, "format": ["esm","cjs"] }';
     const input = mockDirectory(new Map([[LIBRARY_BUILD_CONFIG, config]]));
-    const output = (await runUpdate(libraryBuild(), input)) as typeof input;
-    expect(await output.file(LIBRARY_BUILD_CONFIG).contents()).toEqual(config);
-    expect(await runUpdate(libraryBuild(), output)).toBe(output);
-    const missing = await runUpdate(
+    const output = (await updateCapabilities(input, [
       libraryBuild(),
+    ])) as typeof input;
+    expect(await output.file(LIBRARY_BUILD_CONFIG).contents()).toEqual(config);
+    expect(await updateCapabilities(output, [libraryBuild()])).toBe(output);
+    const missing = await updateCapabilities(
       mockDirectory(new Map([["package.json", "{}"]])),
+      [libraryBuild()],
     );
     expect(await missing.file(LIBRARY_BUILD_CONFIG).contents()).toEqual(
       templates.get(LIBRARY_BUILD_CONFIG) ?? "",
@@ -176,7 +177,7 @@ test.each(["{broken", "null", "[]"])(
           [LIBRARY_BUILD_CONFIG, contents],
         ]),
       );
-      await expect(runUpdate(libraryBuild(), input)).rejects.toThrow(
+      await expect(updateCapabilities(input, [libraryBuild()])).rejects.toThrow(
         LIBRARY_BUILD_CONFIG,
       );
       expect(input.files.size).toBe(2);
@@ -189,21 +190,21 @@ test.each(["{broken", "null", "[]"])(
 test("executable or package config conflicts fail with migration guidance, never shadow owner settings", async () => {
   for (const extension of ["ts", "mts", "cts", "js", "mjs", "cjs"]) {
     const path = `tsdown.config.${extension}`;
-    const update = runUpdate(
-      libraryBuild(),
+    const update = updateCapabilities(
       mockDirectory(
         new Map([
           ["package.json", "{}"],
           [path, "owner config"],
         ]),
       ),
+      [libraryBuild()],
     );
     await expect(update).rejects.toBeInstanceOf(ConflictError);
     await expect(update).rejects.toThrow(`remove ${path}`);
   }
-  const update = runUpdate(
-    libraryBuild(),
+  const update = updateCapabilities(
     mockDirectory(new Map([["package.json", '{"tsdown":{}}']])),
+    [libraryBuild()],
   );
   await expect(update).rejects.toBeInstanceOf(ConflictError);
   await expect(update).rejects.toThrow("package.json#tsdown");

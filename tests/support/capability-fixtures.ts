@@ -1,10 +1,10 @@
 import type { Directory } from "@dagger.io/dagger";
-import { PROFILES } from "../../src/composition/profiles.ts";
 import {
-  type Capability,
-  type NoOp,
-  updateCapabilities,
-} from "../../src/core/capability.ts";
+  blueprintFor,
+  PROFILES,
+  resolveProfile,
+} from "../../src/composition/profiles.ts";
+import type { Capability, NoOp } from "../../src/core/capability.ts";
 import { seedPackage } from "../../src/core/package-json.ts";
 import type { ProjectBlueprint } from "../../src/core/project.ts";
 
@@ -62,6 +62,32 @@ export function verb<Name extends "update" | "validate">(
   return operation as Exclude<Capability[Name], NoOp>;
 }
 
-/** Update one capability as DropCalf does: its package policy, then its verb. */
-export const runUpdate = (capability: Capability, directory: Directory) =>
-  updateCapabilities(directory, [capability]);
+/** Resolve the selection, then build its blueprint. */
+export function buildProject(
+  profile: string | undefined,
+  packageName: string,
+  owner: string,
+  description = "",
+  withFunctions: string[] = [],
+  withoutFunctions: string[] = [],
+  preset?: string,
+): ProjectBlueprint {
+  return blueprintFor(
+    resolveProfile(profile, withFunctions, withoutFunctions, preset),
+    packageName,
+    owner,
+    description,
+  );
+}
+
+/** Each no-op verb and its reason, for asserting why a capability skips a verb. */
+export function noOpReasons(capabilities: readonly Capability[]) {
+  return capabilities.flatMap((capability) =>
+    (["init", "update", "validate"] as const).flatMap((verb) => {
+      const operation = capability[verb];
+      return typeof operation === "function"
+        ? []
+        : [{ capability: capability.name, verb, reason: operation.reason }];
+    }),
+  );
+}

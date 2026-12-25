@@ -2,11 +2,15 @@
 // checks separate from capability orchestration tests.
 import { expect, spyOn, test } from "bun:test";
 import { dag } from "@dagger.io/dagger";
-import { buildProject } from "../../src/composition/profiles.ts";
 import { renderToDirectory } from "../../src/core/project.ts";
 import { seedTemplates } from "../../src/core/templates.ts";
 import { DropCalf } from "../../src/index.ts";
-import { contents, kinds, selections } from "../support/capability-fixtures.ts";
+import {
+  buildProject,
+  contents,
+  kinds,
+  selections,
+} from "../support/capability-fixtures.ts";
 import {
   mockModuleSource,
   mockDirectory as tree,

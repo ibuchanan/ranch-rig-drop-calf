@@ -4,10 +4,13 @@ import {
   VITEST_SCRIPTS,
   vitestTesting,
 } from "../../src/capabilities/vitest.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runUpdate, verb } from "../support/capability-fixtures.ts";
+import { verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
@@ -29,7 +32,7 @@ test("update preserves owner configuration, test sources, and lockfiles", async 
       ["tests/owner.test.ts", "// owner test\n"],
     ]),
   );
-  const output = await runUpdate(vitestTesting(), input);
+  const output = await updateCapabilities(input, [vitestTesting()]);
   expect(await output.file("vitest.config.ts").contents()).toBe(config);
   expect(await output.file("tsconfig.json").contents()).toBe("owner base");
   expect(await output.file("bun.lock").contents()).toBe("owner lock");
@@ -42,7 +45,7 @@ test("update preserves owner configuration, test sources, and lockfiles", async 
 
 test("update never creates a missing Vitest config", async () => {
   const input = mockDirectory(new Map([["package.json", "{}"]]));
-  const output = await runUpdate(vitestTesting(), input);
+  const output = await updateCapabilities(input, [vitestTesting()]);
   expect(await output.exists("vitest.config.ts")).toBe(false);
 });
 

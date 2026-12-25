@@ -7,8 +7,10 @@ import {
   PACKAGE_NAME,
   renderCatalog,
 } from "../../src/capabilities/catalog.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import {
   ParseError,
   PrerequisiteError,
@@ -16,8 +18,8 @@ import {
 } from "../../src/core/errors.ts";
 import { DropCalf } from "../../src/index.ts";
 import {
+  buildProject,
   capabilityOf,
-  runUpdate,
   verb,
 } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
@@ -42,7 +44,7 @@ const repository = (pkg: unknown, contents = catalog()) =>
 const manifest = async (
   directory:
     | ReturnType<typeof mockDirectory>
-    | Awaited<ReturnType<typeof runUpdate>>,
+    | Awaited<ReturnType<typeof updateCapabilities>>,
 ) => JSON.parse(await directory.file("package.json").contents());
 
 test.each(kinds)(
@@ -123,7 +125,7 @@ test.each(kinds)(
           const input = repository(pkg);
           const before = [...input.files];
           const stored = await manifest(input);
-          const output = await runUpdate(capability, input);
+          const output = await updateCapabilities(input, [capability]);
           expect(await manifest(output)).toEqual({
             ...stored,
             name: "@scope/sample",
@@ -140,7 +142,7 @@ test.each(kinds)(
           );
           expect(await output.file("owner.txt").contents()).toBe("untouched");
           expect([...input.files]).toEqual(before);
-          expect(await runUpdate(capability, output)).toBe(output);
+          expect(await updateCapabilities(output, [capability])).toBe(output);
         },
       ),
     );
@@ -150,14 +152,15 @@ test.each(kinds)(
 test.each(["library", "tool"])(
   "%s update preserves removal of private for publication",
   async (kind) => {
-    const output = await runUpdate(
+    const output = await updateCapabilities(repository({ version: "3.0.0" }), [
       capabilityOf(kind, "package-metadata"),
-      repository({ version: "3.0.0" }),
-    );
+    ]);
     expect(await manifest(output)).not.toHaveProperty("private");
     expect((await manifest(output)).version).toBe("3.0.0");
     expect(
-      await runUpdate(capabilityOf(kind, "package-metadata"), output),
+      await updateCapabilities(output, [
+        capabilityOf(kind, "package-metadata"),
+      ]),
     ).toBe(output);
   },
 );
@@ -205,9 +208,9 @@ test("catalog edits drive package metadata, not sanitized identity or display ti
   document.setIn(["metadata", "annotations", PACKAGE_NAME], "@new/renamed");
   document.setIn(["spec", "owner"], "user:another-namespace/new-owner");
   document.setIn(["metadata", "description"], "");
-  let output = await runUpdate(
-    capabilityOf("tool", "package-metadata"),
+  let output = await updateCapabilities(
     repository({ description: "stale" }, document.toString()),
+    [capabilityOf("tool", "package-metadata")],
   );
   expect(await manifest(output)).toMatchObject({
     name: "@new/renamed",
@@ -215,13 +218,15 @@ test("catalog edits drive package metadata, not sanitized identity or display ti
     author: "new-owner",
   });
   document.deleteIn(["metadata", "description"]);
-  output = await runUpdate(
-    capabilityOf("tool", "package-metadata"),
+  output = await updateCapabilities(
     output.withNewFile(CATALOG_FILE, document.toString()),
+    [capabilityOf("tool", "package-metadata")],
   );
   expect(await manifest(output)).not.toHaveProperty("description");
   expect(
-    await runUpdate(capabilityOf("tool", "package-metadata"), output),
+    await updateCapabilities(output, [
+      capabilityOf("tool", "package-metadata"),
+    ]),
   ).toBe(output);
 });
 
@@ -264,10 +269,9 @@ test.each([
 ])("update rejects unusable catalog: %s", async (_label, edit, message) => {
   const doc = parseDocument(catalog());
   (edit as (doc: ReturnType<typeof parseDocument>) => unknown)(doc);
-  const update = runUpdate(
+  const update = updateCapabilities(repository({}, doc.toString()), [
     capabilityOf("tool", "package-metadata"),
-    repository({}, doc.toString()),
-  );
+  ]);
   await expect(update).rejects.toBeInstanceOf(ValidationError);
   await expect(update).rejects.toThrow(message as string);
 });
@@ -275,20 +279,21 @@ test.each([
 test("update skips a missing package and rejects missing or malformed sources without inventing metadata", async () => {
   const empty = mockDirectory();
   expect(
-    await runUpdate(capabilityOf("forge-app", "package-metadata"), empty),
+    await updateCapabilities(empty, [
+      capabilityOf("forge-app", "package-metadata"),
+    ]),
   ).toBe(empty);
-  const missing = runUpdate(
-    capabilityOf("tool", "package-metadata"),
+  const missing = updateCapabilities(
     mockDirectory(new Map([["package.json", "{}"]])),
+    [capabilityOf("tool", "package-metadata")],
   );
   await expect(missing).rejects.toBeInstanceOf(PrerequisiteError);
   await expect(missing).rejects.toThrow("catalog-info.yaml");
   for (const pkg of ["{broken", "null", "[]"]) {
     await expect(
-      runUpdate(
+      updateCapabilities(repository({}).withNewFile("package.json", pkg), [
         capabilityOf("tool", "package-metadata"),
-        repository({}).withNewFile("package.json", pkg),
-      ),
+      ]),
     ).rejects.toThrow(ParseError);
   }
   for (const yaml of [
@@ -297,7 +302,9 @@ test("update skips a missing package and rejects missing or malformed sources wi
     "metadata: {}\nmetadata: {}\n",
   ]) {
     await expect(
-      runUpdate(capabilityOf("tool", "package-metadata"), repository({}, yaml)),
+      updateCapabilities(repository({}, yaml), [
+        capabilityOf("tool", "package-metadata"),
+      ]),
     ).rejects.toThrow(ParseError);
   }
 });

@@ -2,7 +2,7 @@ import { type Directory, dag } from "@dagger.io/dagger";
 import { type Capability, noOp } from "../core/capability.ts";
 import { InvalidOptionsError, ValidationError } from "../core/errors.ts";
 import { ensureFile } from "../core/files.ts";
-import { OSS_LICENSE } from "../core/license.ts";
+import { OSS_LICENSE } from "../core/package-json.ts";
 import { templateTree } from "../core/templates.ts";
 import {
   CATALOG_FILE,

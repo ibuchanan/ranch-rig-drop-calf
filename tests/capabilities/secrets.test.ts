@@ -9,7 +9,6 @@ import {
   SECRETS_ASSETS,
   transformSecretsTemplate,
 } from "../../src/capabilities/secrets.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import {
   updateCapabilities,
   validateCapabilities,
@@ -17,7 +16,7 @@ import {
 import { ParseError, ValidationError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { verb } from "../support/capability-fixtures.ts";
+import { buildProject, verb } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
 

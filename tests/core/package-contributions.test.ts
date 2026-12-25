@@ -6,19 +6,22 @@ import { expect, spyOn, test } from "bun:test";
 import type { Directory } from "@dagger.io/dagger";
 import { PROFILES } from "../../src/composition/profiles.ts";
 import type { Capability } from "../../src/core/capability.ts";
+import { updateCapabilities } from "../../src/core/capability.ts";
 import {
   type PackageFields,
   seedPackage,
   updatePackage,
 } from "../../src/core/package-json.ts";
-import { runUpdate as runVerbs } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 /** Package policy then the capability's own verb, with the module's real templates. */
-async function runUpdate(capability: Capability, directory: Directory) {
+async function updateWithTemplates(
+  capability: Capability,
+  directory: Directory,
+) {
   const source = mockModuleSource();
   try {
-    return await runVerbs(capability, directory);
+    return await updateCapabilities(directory, [capability]);
   } finally {
     source.mockRestore();
   }
@@ -110,7 +113,7 @@ test.each(contributors)(
   async ({ capability }) => {
     const empty = mockDirectory();
     expect(await updatePackage(empty, [capability])).toBe(empty);
-    const output = await runUpdate(capability, empty);
+    const output = await updateWithTemplates(capability, empty);
     expect(await output.exists("package.json")).toBe(false);
   },
 );
@@ -162,7 +165,7 @@ test.each(contributors)(
       const input = withPackage(text);
       const write = spyOn(input, "withNewFile");
       try {
-        await expect(runUpdate(capability, input)).rejects.toThrow(
+        await expect(updateWithTemplates(capability, input)).rejects.toThrow(
           "package.json",
         );
         expect(write).not.toHaveBeenCalled();

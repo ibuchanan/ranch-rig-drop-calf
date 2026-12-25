@@ -21,12 +21,8 @@ import {
 } from "../../src/capabilities/oss.ts";
 import { PRELINT_SCRIPTS } from "../../src/capabilities/prelint.ts";
 import { SECRETS_ASSETS } from "../../src/capabilities/secrets.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
 import {
-  buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import {
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
@@ -38,7 +34,11 @@ import {
 } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { capabilityOf, runUpdate } from "../support/capability-fixtures.ts";
+import {
+  buildProject,
+  capabilityOf,
+  noOpReasons,
+} from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 import { templateFiles } from "../support/templates-source.ts";
 
@@ -257,9 +257,9 @@ function seededTemplates(
 /** The exact text `init` writes for every file fully determined by a template. */
 async function addReleaseScript(kind: string, seeded: Map<string, string>) {
   if (kind === "forge-app") return;
-  const output = await runUpdate(
-    capabilityOf(kind, "release"),
+  const output = await updateCapabilities(
     mockDirectory(new Map([["package.json", "{}"]])),
+    [capabilityOf(kind, "release")],
   );
   seeded.set(
     "scripts/release.sh",

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { dag } from "@dagger.io/dagger";
 import { NODE_TEMPLATE, nodeBaseline } from "../../src/capabilities/node.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
+import { updateCapabilities } from "../../src/core/capability.ts";
 import { ParseError, ValidationError } from "../../src/core/errors.ts";
 import { mergeScaffoldPackage } from "../../src/core/package-json.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import {
+  buildProject,
   capabilityOf,
-  runUpdate,
   verb,
 } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
@@ -84,7 +84,9 @@ test.each(kinds)(
         ],
       ]),
     );
-    expect(await runUpdate(capabilityOf(kind, "node"), input)).toBe(input);
+    expect(await updateCapabilities(input, [capabilityOf(kind, "node")])).toBe(
+      input,
+    );
   },
 );
 
@@ -115,7 +117,9 @@ test.each(kinds)(
       ]),
     );
     const before = [...input.files];
-    const output = await runUpdate(capabilityOf(kind, "node"), input);
+    const output = await updateCapabilities(input, [
+      capabilityOf(kind, "node"),
+    ]);
     const result = JSON.parse(await output.file("package.json").contents());
     const expectedPkg = {
       ...pkg,
@@ -132,7 +136,9 @@ test.each(kinds)(
     expect(await output.file(".npmrc").contents()).toBe(npmrc());
     expect(await output.file("README.md").contents()).toBe("owner text");
     expect(await output.file("manifest.yml").contents()).toBe(manifest);
-    expect(await runUpdate(capabilityOf(kind, "node"), output)).toBe(output);
+    expect(await updateCapabilities(output, [capabilityOf(kind, "node")])).toBe(
+      output,
+    );
     expect([...input.files]).toEqual(before);
   },
 );
@@ -140,12 +146,16 @@ test.each(kinds)(
 test.each(kinds)(
   "%s update creates file pins but no package or manifest",
   async (kind) => {
-    const output = await runUpdate(capabilityOf(kind, "node"), mockDirectory());
+    const output = await updateCapabilities(mockDirectory(), [
+      capabilityOf(kind, "node"),
+    ]);
     expect(await output.exists(".nvmrc")).toBe(true);
     expect(await output.exists(".npmrc")).toBe(true);
     expect(await output.exists("package.json")).toBe(false);
     expect(await output.exists("manifest.yml")).toBe(false);
-    expect(await runUpdate(capabilityOf(kind, "node"), output)).toBe(output);
+    expect(await updateCapabilities(output, [capabilityOf(kind, "node")])).toBe(
+      output,
+    );
   },
 );
 
@@ -177,12 +187,12 @@ test.each([
         ]),
       );
       const capability = capabilityOf("library", "node");
-      const output = await runUpdate(capability, input);
+      const output = await updateCapabilities(input, [capability]);
       const pkg = JSON.parse(await output.file("package.json").contents());
       expect(pkg[section]).toEqual({ "@types/node": expected, kept: "1" });
       expect(pkg.engines).toEqual({ node: ">=22" });
       expect(await output.file(".nvmrc").contents()).toBe("22\n");
-      expect(await runUpdate(capability, output)).toBe(output);
+      expect(await updateCapabilities(output, [capability])).toBe(output);
     }
   },
 );
@@ -197,7 +207,7 @@ test("default Node policy still preserves newer owner type ranges", async () => 
       ],
     ]),
   );
-  const output = await runUpdate(nodeBaseline(), input);
+  const output = await updateCapabilities(input, [nodeBaseline()]);
   expect(
     JSON.parse(await output.file("package.json").contents()).devDependencies[
       "@types/node"
@@ -208,24 +218,24 @@ test("default Node policy still preserves newer owner type ranges", async () => 
 test("update never adds a missing types dependency or rewrites an unowned package", async () => {
   const contents =
     '{"license":"Apache-2.0","devDependencies":{},"engines":{"node":">=18"}}';
-  const output = await runUpdate(
-    capabilityOf("library", "node"),
+  const output = await updateCapabilities(
     mockDirectory(
       new Map([
         ["package.json", contents],
         ["catalog-info.yaml", licenseCatalog],
       ]),
     ),
+    [capabilityOf("library", "node")],
   );
   expect(await output.file("package.json").contents()).toBe(contents);
-  const forge = await runUpdate(
-    capabilityOf("forge-app", "node"),
+  const forge = await updateCapabilities(
     mockDirectory(
       new Map([
         ["package.json", '{"license":"Apache-2.0"}'],
         ["catalog-info.yaml", licenseCatalog],
       ]),
     ),
+    [capabilityOf("forge-app", "node")],
   );
   expect(await forge.file("package.json").contents()).toBe(
     '{"license":"Apache-2.0"}',
@@ -236,10 +246,9 @@ test.each(["{", "[]", "null"])(
   "Forge update rejects malformed package input: %s",
   async (contents) => {
     await expect(
-      runUpdate(
+      updateCapabilities(mockDirectory(new Map([["package.json", contents]])), [
         capabilityOf("forge-app", "node"),
-        mockDirectory(new Map([["package.json", contents]])),
-      ),
+      ]),
     ).rejects.toThrow(ParseError);
   },
 );
@@ -248,7 +257,9 @@ test.each(kinds)(
   "%s Node update ignores even malformed manifests",
   async (kind) => {
     const input = mockDirectory(new Map([["manifest.yml", "app: [broken\n"]]));
-    const output = await runUpdate(capabilityOf(kind, "node"), input);
+    const output = await updateCapabilities(input, [
+      capabilityOf(kind, "node"),
+    ]);
     expect(await output.file("manifest.yml").contents()).toBe("app: [broken\n");
   },
 );
@@ -346,7 +357,9 @@ test.each(["library", "forge-app"])(
         ["catalog-info.yaml", licenseCatalog],
       ]),
     );
-    const output = await runUpdate(capabilityOf(kind, "node"), input);
+    const output = await updateCapabilities(input, [
+      capabilityOf(kind, "node"),
+    ]);
     expect(JSON.parse(await output.file("package.json").contents())).toEqual({
       ...pkg,
       license: "Apache-2.0",
@@ -354,7 +367,9 @@ test.each(["library", "forge-app"])(
     expect(await output.file("catalog-info.yaml").contents()).toBe(
       licenseCatalog,
     );
-    expect(await runUpdate(capabilityOf(kind, "node"), output)).toBe(output);
+    expect(await updateCapabilities(output, [capabilityOf(kind, "node")])).toBe(
+      output,
+    );
     expect(await input.file("package.json").contents()).toBe(
       JSON.stringify(pkg),
     );
@@ -362,14 +377,14 @@ test.each(["library", "forge-app"])(
 );
 
 test("Node adds a missing package license from catalog without adding dependencies", async () => {
-  const output = await runUpdate(
-    nodeBaseline(),
+  const output = await updateCapabilities(
     mockDirectory(
       new Map([
         ["package.json", "{}"],
         ["catalog-info.yaml", licenseCatalog],
       ]),
     ),
+    [nodeBaseline()],
   );
   expect(JSON.parse(await output.file("package.json").contents())).toEqual({
     license: "Apache-2.0",
@@ -389,12 +404,12 @@ test.each([
     const files = new Map([["package.json", "{}"]]);
     if (contents !== undefined) files.set("catalog-info.yaml", contents);
     await expect(
-      runUpdate(nodeBaseline(), mockDirectory(files)),
+      updateCapabilities(mockDirectory(files), [nodeBaseline()]),
     ).rejects.toThrow("catalog-info.yaml");
   },
 );
 
 test("Node does not require catalog or create package.json when package is absent", async () => {
-  const output = await runUpdate(nodeBaseline(), mockDirectory());
+  const output = await updateCapabilities(mockDirectory(), [nodeBaseline()]);
   expect(await output.exists("package.json")).toBe(false);
 });

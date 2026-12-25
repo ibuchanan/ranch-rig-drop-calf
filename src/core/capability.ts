@@ -45,17 +45,6 @@ export type Capability = {
   selection?: { with?: boolean; without?: boolean; default: boolean };
 };
 
-export function noOpReasons(capabilities: readonly Capability[]) {
-  return capabilities.flatMap((capability) =>
-    (["init", "update", "validate"] as const).flatMap((verb) => {
-      const operation = capability[verb];
-      return typeof operation === "function"
-        ? []
-        : [{ capability: capability.name, verb, reason: operation.reason }];
-    }),
-  );
-}
-
 export async function updateCapabilities(
   directory: Directory,
   capabilities: readonly Capability[],

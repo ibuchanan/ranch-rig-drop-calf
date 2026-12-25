@@ -13,8 +13,9 @@ import {
 import { bunTesting } from "../../src/capabilities/bun-testing.ts";
 import { CHECK_COMMAND } from "../../src/capabilities/lint.ts";
 import { vitestTesting } from "../../src/capabilities/vitest.ts";
-import { buildProject, PROFILES } from "../../src/composition/profiles.ts";
-import { type Capability, noOpReasons } from "../../src/core/capability.ts";
+import { PROFILES } from "../../src/composition/profiles.ts";
+import type { Capability } from "../../src/core/capability.ts";
+import { buildProject, noOpReasons } from "../support/capability-fixtures.ts";
 import { isBunKind } from "../support/kinds.ts";
 
 const root = new URL("../../", import.meta.url);

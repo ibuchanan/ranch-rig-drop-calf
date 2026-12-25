@@ -12,8 +12,8 @@ import {
   reconcileTypeScriptConfig,
   TYPESCRIPT_CONFIGS,
 } from "../../src/capabilities/typescript.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { templateFiles } from "../support/templates-source.ts";
 
 function config(text: string | undefined) {

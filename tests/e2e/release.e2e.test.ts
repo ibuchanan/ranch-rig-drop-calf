@@ -9,9 +9,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { buildProject } from "../../src/composition/profiles.ts";
 import { seedTemplates } from "../../src/core/templates.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { buildProject } from "../support/capability-fixtures.ts";
 import { scratchRoots } from "../support/e2e.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 

@@ -10,11 +10,14 @@ import {
   typeScriptToolchain,
 } from "../../src/capabilities/typescript.ts";
 import { PROFILES } from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
+import { runInit, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
@@ -40,7 +43,7 @@ for (const dependencies of [
           ["package.json", JSON.stringify({ devDependencies: dependencies })],
         ]),
       );
-      const output = await runUpdate(typeScriptToolchain(), input);
+      const output = await updateCapabilities(input, [typeScriptToolchain()]);
       const base = parsed(await output.file("tsconfig.json").contents());
       const check = parsed(
         await output.file("tsconfig.typecheck.json").contents(),
@@ -63,7 +66,9 @@ for (const dependencies of [
         "tests",
         ...("vitest" in dependencies ? ["vitest.config.ts"] : []),
       ]);
-      expect(await runUpdate(typeScriptToolchain(), output)).toBe(output);
+      expect(await updateCapabilities(output, [typeScriptToolchain()])).toBe(
+        output,
+      );
       expect(await input.file("tsconfig.json").contents()).toBe(
         baseline("tsconfig.json"),
       );
@@ -194,10 +199,9 @@ test("owner comments, unrelated settings and package fields survive; trigger rem
         ...TYPESCRIPT_CONFIGS.map((path): [string, string] => [path, owner]),
       ]),
     );
-    const output = await runUpdate(
+    const output = await updateCapabilities(input, [
       typeScriptToolchain({ ownsBuild: false }),
-      input,
-    );
+    ]);
     for (const path of TYPESCRIPT_CONFIGS) {
       const text = await output.file(path).contents();
       expect(text).toContain("// keep owner comment");
@@ -223,13 +227,15 @@ test("owner comments, unrelated settings and package fields survive; trigger rem
       },
     });
     expect(
-      await runUpdate(typeScriptToolchain({ ownsBuild: false }), output),
+      await updateCapabilities(output, [
+        typeScriptToolchain({ ownsBuild: false }),
+      ]),
     ).toBe(output);
     delete updated.devDependencies.vitest;
     delete updated.devDependencies.tsdown;
-    const removed = await runUpdate(
-      typeScriptToolchain(),
+    const removed = await updateCapabilities(
       output.withNewFile("package.json", JSON.stringify(updated)),
+      [typeScriptToolchain()],
     );
     expect(
       parsed(await removed.file("tsconfig.json").contents()).compilerOptions
@@ -247,13 +253,15 @@ test("owner comments, unrelated settings and package fields survive; trigger rem
     expect(
       JSON.parse(await removed.file("package.json").contents()).scripts.build,
     ).toBe(TYPESCRIPT_SCRIPTS.build);
-    expect(await runUpdate(typeScriptToolchain(), removed)).toBe(removed);
-    const library = await runUpdate(
-      typeScriptToolchain({ ownsBuild: false }),
+    expect(await updateCapabilities(removed, [typeScriptToolchain()])).toBe(
+      removed,
+    );
+    const library = await updateCapabilities(
       input.withNewFile(
         "package.json",
         '{"scripts":{"build":"owner library"}}',
       ),
+      [typeScriptToolchain({ ownsBuild: false })],
     );
     expect(
       JSON.parse(await library.file("package.json").contents()).scripts.build,
@@ -277,7 +285,7 @@ test("default compiler pin is enforced", async () => {
         ],
       ]),
     );
-    const output = await runUpdate(typeScriptToolchain(), input);
+    const output = await updateCapabilities(input, [typeScriptToolchain()]);
     expect(
       parsed(await output.file("tsconfig.json").contents()).compilerOptions
         .moduleResolution,
@@ -289,7 +297,9 @@ test("default compiler pin is enforced", async () => {
       JSON.parse(await output.file("package.json").contents()).devDependencies
         .typescript,
     ).toBe(TOOL_VERSIONS.typescript);
-    expect(await runUpdate(typeScriptToolchain(), output)).toBe(output);
+    expect(await updateCapabilities(output, [typeScriptToolchain()])).toBe(
+      output,
+    );
   } finally {
     source.mockRestore();
   }
@@ -298,20 +308,24 @@ test("default compiler pin is enforced", async () => {
 test("missing configs are recreated; missing package is not; matching package bytes are retained", async () => {
   const source = mockModuleSource();
   try {
-    const output = await runUpdate(typeScriptToolchain(), mockDirectory());
+    const output = await updateCapabilities(mockDirectory(), [
+      typeScriptToolchain(),
+    ]);
     // declarations config only created when tsdown is present
     expect(await output.exists("tsconfig.json")).toBe(true);
     expect(await output.exists("tsconfig.typecheck.json")).toBe(true);
     expect(await output.exists("tsconfig.declarations.json")).toBe(false);
     expect(await output.exists("package.json")).toBe(false);
-    expect(await runUpdate(typeScriptToolchain(), output)).toBe(output);
+    expect(await updateCapabilities(output, [typeScriptToolchain()])).toBe(
+      output,
+    );
     const pkg = JSON.stringify({
       devDependencies: { typescript: TOOL_VERSIONS.typescript },
       scripts: TYPESCRIPT_SCRIPTS,
     });
-    const matching = await runUpdate(
-      typeScriptToolchain(),
+    const matching = await updateCapabilities(
       output.withNewFile("package.json", pkg),
+      [typeScriptToolchain()],
     );
     expect(await matching.file("package.json").contents()).toBe(pkg);
   } finally {

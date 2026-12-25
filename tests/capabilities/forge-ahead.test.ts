@@ -1,14 +1,11 @@
 import { expect, spyOn, test } from "bun:test";
 import { type Directory, dag } from "@dagger.io/dagger";
 import { forgeAhead } from "../../src/capabilities/forge-ahead.ts";
-import {
-  noOpReasons,
-  validateCapabilities,
-} from "../../src/core/capability.ts";
+import { validateCapabilities } from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit } from "../support/capability-fixtures.ts";
+import { noOpReasons, runInit } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 const apiTypes = "@forge-ahead/atlassian-api-types";

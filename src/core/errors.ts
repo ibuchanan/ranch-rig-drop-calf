@@ -14,11 +14,7 @@ export class ParseError extends DropCalfError {
 }
 
 /** The caller's kind, selection, or capability options are not valid. */
-export class InvalidOptionsError extends DropCalfError {
-  constructor(message: string) {
-    super(message);
-  }
-}
+export class InvalidOptionsError extends DropCalfError {}
 
 /** Everything specs/02 §6 requires a failure to name, in one shape. */
 type Failure = {

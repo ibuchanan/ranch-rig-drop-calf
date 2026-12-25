@@ -3,8 +3,8 @@ import { validate } from "@roadiehq/roadie-backstage-entity-validator";
 import { isMap, parseDocument, visit } from "yaml";
 import { type Capability, noOp, type Validation } from "../core/capability.ts";
 import {
-  PrerequisiteError,
   ParseError,
+  PrerequisiteError,
   ValidationError,
 } from "../core/errors.ts";
 import { templateTree } from "../core/templates.ts";

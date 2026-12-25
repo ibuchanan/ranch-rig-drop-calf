@@ -15,7 +15,6 @@ import {
   type Capability,
   type NoOp,
   noOp,
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
@@ -24,6 +23,7 @@ import { DropCalf } from "../../src/index.ts";
 import {
   contents,
   kinds,
+  noOpReasons,
   selections,
   verb,
 } from "../support/capability-fixtures.ts";

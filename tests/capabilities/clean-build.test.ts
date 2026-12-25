@@ -3,16 +3,17 @@ import { type Directory, dag } from "@dagger.io/dagger";
 import sortPackageJson from "sort-package-json";
 import { cleanBuild } from "../../src/capabilities/clean-build.ts";
 import {
-  noOpReasons,
+  updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate } from "../support/capability-fixtures.ts";
+import { noOpReasons, runInit } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 const command = "rm -rf dist";
-const update = (directory: Directory) => runUpdate(cleanBuild(), directory);
+const update = (directory: Directory) =>
+  updateCapabilities(directory, [cleanBuild()]);
 
 test("clean-build init and validate have explicit reasons and do no work", async () => {
   const capability = cleanBuild();

@@ -4,16 +4,18 @@ import {
   bundleSize,
   SIZE_LIMIT_COMMAND,
 } from "../../src/capabilities/size-limit.ts";
-import { buildProject } from "../../src/composition/profiles.ts";
 import {
-  noOpReasons,
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
-import { runInit, runUpdate } from "../support/capability-fixtures.ts";
+import {
+  buildProject,
+  noOpReasons,
+  runInit,
+} from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 const validationReason =
@@ -138,7 +140,7 @@ test.each([
         ],
       ]),
     );
-    const output = await runUpdate(capability, input);
+    const output = await updateCapabilities(input, [capability]);
     expect(JSON.parse(await output.file("package.json").contents())).toEqual({
       scripts: {
         ...(retained ? { size: legacy } : {}),
@@ -146,14 +148,14 @@ test.each([
         custom: "keep",
       },
     });
-    expect(await runUpdate(capability, output)).toBe(output);
+    expect(await updateCapabilities(output, [capability])).toBe(output);
   },
 );
 
 test("update contributes only the size:check script, never a missing budget", async () => {
-  const output = await runUpdate(
-    bundleSize("sample", "dist/index.mjs"),
+  const output = await updateCapabilities(
     mockDirectory(new Map([["package.json", "{}"]])),
+    [bundleSize("sample", "dist/index.mjs")],
   );
   expect(JSON.parse(await output.file("package.json").contents())).toEqual({
     scripts: { "size:check": SIZE_LIMIT_COMMAND },
@@ -168,17 +170,19 @@ test.each([
 ])(
   "update does not validate or repair an owner budget: %j",
   async ({ budget }) => {
-    const output = await runUpdate(
-      bundleSize("sample", "dist/index.mjs"),
+    const output = await updateCapabilities(
       mockDirectory(
         new Map([["package.json", JSON.stringify({ "size-limit": budget })]]),
       ),
+      [bundleSize("sample", "dist/index.mjs")],
     );
     expect(
       JSON.parse(await output.file("package.json").contents())["size-limit"],
     ).toEqual(budget);
     expect(
-      await runUpdate(bundleSize("sample", "dist/index.mjs"), output),
+      await updateCapabilities(output, [
+        bundleSize("sample", "dist/index.mjs"),
+      ]),
     ).toBe(output);
   },
 );

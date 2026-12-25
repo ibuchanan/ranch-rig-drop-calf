@@ -3,15 +3,15 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Directory, dag } from "@dagger.io/dagger";
 import { release } from "../../src/capabilities/release.ts";
+import { resolveProfile } from "../../src/composition/profiles.ts";
+import {
+  updateCapabilities,
+  validateCapabilities,
+} from "../../src/core/capability.ts";
 import {
   buildProject,
-  resolveProfile,
-} from "../../src/composition/profiles.ts";
-import { validateCapabilities } from "../../src/core/capability.ts";
-import {
   capabilityOf,
   kinds,
-  runUpdate,
 } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
@@ -52,13 +52,13 @@ test.each(RELEASE_KINDS)(
   async (kind) => {
     const source = mockModuleSource();
     try {
-      const output = await runUpdate(
-        capabilityOf(kind, "release"),
+      const output = await updateCapabilities(
         mockDirectory(
           new Map([
             ["package.json", JSON.stringify({ version: "0.1.0", scripts: {} })],
           ]),
         ),
+        [capabilityOf(kind, "release")],
       );
       const script = await output.file("scripts/release.sh").contents();
       expect(script).not.toMatch(/@[A-Z_]+@/);
@@ -139,7 +139,9 @@ test("update maintains helpers and release command but preserves owner checks an
         ["package-lock.json", "owner lock"],
       ]),
     );
-    const output = await runUpdate(release({ library: true }), input);
+    const output = await updateCapabilities(input, [
+      release({ library: true }),
+    ]);
     const script = await output.file("scripts/release.sh").contents();
     expect(script).toContain('npm version "$version"');
     expect(script).toContain(
@@ -156,9 +158,11 @@ test("update maintains helpers and release command but preserves owner checks an
       expect(await output.file(path).contents()).toBe(
         await input.file(path).contents(),
       );
-    expect(await runUpdate(release({ library: true }), output)).toBe(output);
+    expect(await updateCapabilities(output, [release({ library: true })])).toBe(
+      output,
+    );
     const empty = mockDirectory();
-    expect(await runUpdate(release(), empty)).toBe(empty);
+    expect(await updateCapabilities(empty, [release()])).toBe(empty);
   } finally {
     source.mockRestore();
   }
@@ -177,7 +181,7 @@ test("adoption fills a missing release check without deleting custom legacy comm
         ],
       ]),
     );
-    const output = await runUpdate(release(), input);
+    const output = await updateCapabilities(input, [release()]);
     const pkg = JSON.parse(await output.file("package.json").contents());
     expect(pkg.scripts["release:check"]).toBe(
       "npm run test && npm run typecheck",

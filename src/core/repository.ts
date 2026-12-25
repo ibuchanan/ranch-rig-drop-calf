@@ -7,10 +7,10 @@ import {
   type Secret,
   type Socket,
 } from "@dagger.io/dagger";
-import { enforce, type Guard } from "./guards.ts";
 import { InvalidOptionsError } from "./errors.ts";
+import { enforce, type Guard } from "./guards.ts";
 import type { WorkflowStage } from "./repository-git.ts";
-import type { RepositoryOptions } from "./repository-types.ts";
+import type { RepositoryOptions } from "./repository-policy.ts";
 import { nodeContainer } from "./tool-run.ts";
 import { TOOL_VERSIONS } from "./versions.ts";
 
@@ -60,10 +60,8 @@ const WORKFLOW_MODULES = [
   "errors.ts",
   "git.ts",
   "guards.ts",
-  "init-markers.ts",
   "repository-git.ts",
   "repository-policy.ts",
-  "repository-types.ts",
 ] as const;
 
 type Step = (container: Container) => Container;
