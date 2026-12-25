@@ -34,8 +34,8 @@ not to your interactive shell.
 To use Dagger directly,
 first run this Bash or Zsh snippet.
 It preserves a running engine,
-restarts an existing stopped engine, o
-r creates it if missing:
+restarts an existing stopped engine,
+or creates it if missing:
 
 ```bash
 version=$(dagger version --quiet)
@@ -74,5 +74,44 @@ The first two commands alone do not prove Dagger can connect.
 If the query stalls,
 interrupt it and check `container logs -n 60 "$name"`
 for the engine's startup error.
+
+## Fix image pulls that time out on DNS
+
+The readiness query does not pull images,
+so it can pass while module calls fail
+with an error such as
+`failed to resolve image ... dial udp 10.87.0.1:53: i/o timeout`.
+In that case,
+the engine cannot resolve registry hostnames
+through the Apple Container guest resolver.
+Compare a lookup through the default resolver
+with one through an explicit resolver:
+
+```bash
+container run --rm docker.io/library/busybox:1.36 nslookup mirror.gcr.io
+container run --rm --dns 1.1.1.1 docker.io/library/busybox:1.36 nslookup mirror.gcr.io
+```
+
+If only the second lookup succeeds,
+recreate the engine with an explicit resolver.
+Use a resolver your network allows
+if it blocks public DNS:
+
+```bash
+container stop "$name"
+container delete "$name"
+container run -d --name "$name" --cpus 4 --memory 8G --cap-add ALL \
+  --dns 1.1.1.1 \
+  --kernel-arg sysctl.net.ipv4.ip_forward=1 \
+  "registry.dagger.io/engine:$version"
+```
+
+The bootstrap and the snippet above reuse an existing engine by name,
+so the resolver setting persists until you delete the engine
+or upgrade Dagger to a version with a new engine name.
+Then confirm readiness again,
+and run a module call that pulls an image,
+such as `dagger call -m . validate --directory . --kind tool`
+from a Drop Calf checkout.
 
 [forwarding]: https://github.com/dagger/dagger/issues/13857
