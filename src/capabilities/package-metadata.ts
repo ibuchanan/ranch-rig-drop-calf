@@ -94,7 +94,7 @@ async function validatePackageMetadata(
   return { status: "validated" };
 }
 
-export type PackageMetadataOptions = {
+type PackageMetadataOptions = {
   /** Enforce private true on update; otherwise it is only seeded, so owners may publish. */
   enforcePrivate?: boolean;
 };

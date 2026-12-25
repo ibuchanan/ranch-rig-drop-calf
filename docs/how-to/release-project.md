@@ -72,6 +72,7 @@ Review existing hand-authored notes before adopting a full-history renderer.
 The script stops at the failing command and performs no destructive rollback.
 It does not audit lockfile formats, compare remote state, or verify what hooks
 change. Use trusted checks/hooks and inspect the Git state on failure.
+
 - Before release-file writes, fix the reported issue, inspect any check side
   effects, and restore the required clean starting state before retrying.
 - After file writes or a commit-hook failure, inspect `git status`, HEAD, and

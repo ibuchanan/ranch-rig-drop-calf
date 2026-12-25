@@ -1,6 +1,6 @@
 import { type Directory, dag } from "@dagger.io/dagger";
 import type { TemplateSeed } from "./templates.ts";
-export type PackageJson = {
+type PackageJson = {
   name: string;
   version: string;
   type: "module";

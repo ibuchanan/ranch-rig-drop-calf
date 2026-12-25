@@ -13,6 +13,7 @@ change from wiring a capability into the machinery or the machinery into a
 capability.
 
 The modules fall into three groups by role:
+
 - **Framework and shared machinery.** `capability.ts` (the contract),
   `project.ts` (blueprint and rendering seam), `templates.ts`,
   `package-json.ts` (contribution assembly), `tool-run.ts`, `versions.ts`, and
@@ -67,6 +68,7 @@ Allowed imports, enforced by review:
 | `index.ts`      | `core/`, `composition/`           | (nothing imports it)                        |
 
 Two rules are explicit rather than incidental:
+
 - **`catalog.ts` is the one deliberate shared dependency between capabilities.**
   The functions specification already makes it the language-independent
   metadata source, read by `package-metadata`, `node`, and `oss`. Keeping it

@@ -34,6 +34,7 @@ general-purpose plugin framework are out of scope.
 ## 2. Observed baseline
 
 Inspected on 2026-10-23, before the shared capability implementation:
+
 - Drop Calf selects `changelog` for all four kinds. It installs `git-cliff`,
   seeds `cliff.toml` and `CHANGELOG.md`, and maintains `scripts.changelog`.
   `cliff.toml` is owner-managed after initialization.
@@ -73,6 +74,7 @@ updates, commit, tag, and atomic push to `origin main`. No flags, no interactive
 checkpoint, no subcommands.
 
 **Key requirements:**
+
 - `bun run release` executes complete release in one invocation, no `--help` or
   override flags.
 - Checks for checked-out `main` and a clean worktree. Complete history and
@@ -109,6 +111,7 @@ Owner-specific behavior belongs in declared checks or supported configuration,
 not edits to policy-managed helper files.
 
 Implementation touchpoints:
+
 - The shared capability is `src/capabilities/release.ts`; the release-selecting
   profiles in `src/composition/profiles.ts` select it.
 - Add the standalone Bash script under `templates/release`, without a
@@ -212,6 +215,7 @@ created project impossible to release.
 ### 4.3 Internal release stages
 
 The tool owns one fixed sequence within a single invocation:
+
 1. **Preflight:** validate repository, tools, version, package manager,
    destination, and any enabled integration prerequisites.
 2. **Check:** run repository checks and confirm that HEAD, configuration,
@@ -246,6 +250,7 @@ discovery.
 
 V1 does not read, validate, or modify `catalog-info.yaml`. Catalog support is
 a subsequent built-in stage, not a v1 prerequisite:
+
 - Disabled by default, including when `catalog-info.yaml` exists. Neither
   presence nor project kind alone authorizes a metadata rewrite.
 - Once enabled, a missing or malformed catalog fails before mutation.
@@ -274,6 +279,7 @@ approval requirement must not retroactively impose a manual pause on the
 baseline Git release workflow.
 
 The integration must:
+
 - Use separately approved public content; never assume internal Git commit
   messages or the complete repository changelog are safe to publish.
 - Obtain secrets from the runtime environment or an approved secret provider,
@@ -363,6 +369,7 @@ registry publication or deployment.
    are verified. Neither is required to ship tool v1.
 
 Open decisions before implementation:
+
 - Confirm the tool's repository/package/bin name and initial release reference.
 - Confirm the catalog annotation and public publishing workflow only when
   those stages are commissioned; do not make them blockers for v1.

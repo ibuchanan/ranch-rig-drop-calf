@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from "bun:test";
 import { dag, type Secret } from "@dagger.io/dagger";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parseDocument } from "yaml";
 import {
   forgeManifest,

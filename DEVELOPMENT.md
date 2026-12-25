@@ -146,10 +146,12 @@ its rules are recorded in
 [ADR 0004](docs/adr/0004-source-subpackages.md).
 
 Entry point:
+
 - `src/index.ts`: Dagger `DropCalf` entry point (`init`, `initChanges`,
   `update`, `validate`).
 
 `src/core/`, shared machinery that names no capability:
+
 - `src/core/capability.ts`: the `Capability` contract and `noOp(reason)`.
 - `src/core/project.ts`: `ProjectBlueprint` and Dagger directory rendering.
 - `src/core/package-json.ts`: `package.json` assembly from capability
@@ -167,12 +169,14 @@ Entry point:
 - `src/core/errors.ts`: `ParseError` and `InvalidOptionsError`.
 
 `src/composition/`, the one place that knows every capability:
+
 - `src/composition/profiles.ts`: ordered capabilities, policy options, and
   scaffold steps per kind.
 - `src/composition/scaffold.ts`: scaffold steps for fresh `forge create` output
   (preclean, TypeScript adoption).
 
 `src/capabilities/`, one module per capability:
+
 - `src/capabilities/aidev.ts`: shared init-only agent guidance with separate
   authored seeds for each kind under `templates/aidev/`.
 - `src/capabilities/biome.ts`: Biome config, `.editorconfig`, and format/lint
@@ -212,6 +216,7 @@ Entry point:
 - `src/capabilities/vitest.ts`: Vitest config and scripts.
 
 Repository Git workflows share containerized init and update logic:
+
 - `src/core/repository.ts`: Dagger orchestration, recovery export, and publication.
 - `src/core/repository-git.ts`: Bun-executed Git prepare, finish, recover, and
   publish stages, dispatched from one stage table.
@@ -226,6 +231,7 @@ Repository Git workflows share containerized init and update logic:
 - `tests/e2e/repository.e2e.test.ts`: local launcher/container round trip.
 
 Elsewhere:
+
 - `templates/`: authored seed trees, one directory per capability.
 - `pins/package.json`: exact npm tool pins (see
   [Refreshing tool pins](#refreshing-tool-pins)).

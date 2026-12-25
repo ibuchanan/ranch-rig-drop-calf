@@ -101,7 +101,7 @@ async function validateNode(directory: Directory): Promise<Validation> {
   return { status: "validated" };
 }
 
-export type NodeBaselineOptions = {
+type NodeBaselineOptions = {
   /** Pin development and existing Node type ranges to this compatibility major. */
   major?: string;
   /** `remove` for platforms whose deploy rejects engines; default preserves owner input. */

@@ -7,7 +7,7 @@ export const LIBRARY_AIDEV_TEMPLATE = "templates/aidev/library";
 export const AGENT_SKILL_AIDEV_TEMPLATE = "templates/aidev/agent-skill";
 export const TOOL_AIDEV_TEMPLATE = "templates/aidev/tool";
 
-export type AidevOptions = {
+type AidevOptions = {
   /** Authored template tree path. */
   guidance: string;
 };

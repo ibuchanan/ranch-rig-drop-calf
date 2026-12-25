@@ -4,6 +4,7 @@ Apple Container is the default local runtime
 for Drop Calf's bootstrap on Apple silicon.
 You need an Apple silicon Mac running macOS 26 or later and
 [a working Homebrew installation](install-homebrew.md).
+
 1.  Install the CLI:
 
     ```bash

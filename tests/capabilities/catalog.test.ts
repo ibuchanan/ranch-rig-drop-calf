@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from "bun:test";
 import { type Directory, dag } from "@dagger.io/dagger";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parse, parseDocument } from "yaml";
 import {
   CATALOG_FILE,

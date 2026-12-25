@@ -20,7 +20,7 @@ import { PACKAGE_JSON, stripScaffold } from "../core/package-json.ts";
  * module, which owns that file (ADR 0002); this module only calls it.
  */
 
-export type ScaffoldTypeScriptPlan = {
+type ScaffoldTypeScriptPlan = {
   renames: { from: string; to: string }[];
   manifest: string | undefined;
 };

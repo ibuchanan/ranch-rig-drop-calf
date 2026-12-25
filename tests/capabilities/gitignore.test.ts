@@ -1,7 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import type { Directory, File } from "@dagger.io/dagger";
 import { dag } from "@dagger.io/dagger";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   availableSets,
   buildGitignore,

@@ -304,6 +304,28 @@ function expectedContents(
   ]);
 }
 
+/** Assert the text, fragments, and modes `init` wrote for each seeded file. */
+function expectSeededFiles(
+  { writes, modes }: ReturnType<typeof recordingDirectory>,
+  expected: KindExpectations,
+  seeded: ReadonlyMap<string, string>,
+) {
+  for (const [path, contents] of expectedContents(expected, seeded))
+    expect(writes.get(path), path).toBe(contents);
+  const guide = seeded.get("DEVELOPMENT.md") ?? "missing docs template";
+  expect(
+    writes.get("DEVELOPMENT.md")?.startsWith(expected.runner.rewrite(guide)),
+  ).toBe(true);
+  expect(writes.has("cliff.toml")).toBe(true);
+  expect(writes.has("CHANGELOG.md")).toBe(true);
+  for (const [path, fragment] of expected.contains)
+    expect(writes.get(path)).toContain(fragment);
+  for (const [path, fragment] of expected.excludes)
+    expect(writes.get(path)).not.toContain(fragment);
+  for (const [path, mode] of Object.entries(expected.fileModes))
+    expect(modes.get(path)).toBe(mode);
+}
+
 describe("pinned OSS templates", () => {
   test("records the upstream commit it was pinned from", () => {
     expect(readFileSync(join(root, PINNED_OSS_UPSTREAM), "utf8")).toMatch(
@@ -371,7 +393,7 @@ describe("pinned OSS templates", () => {
       const expected = KIND_EXPECTATIONS[kind];
       if (!expected) throw new Error(`No expectations for kind ${kind}`);
       const recorder = recordingDirectory();
-      const { writes, modes } = recorder;
+      const { writes } = recorder;
       const stub = spyOn(dag, "directory").mockReturnValue(recorder.directory);
       const oss = mockOssSource();
       try {
@@ -402,25 +424,7 @@ describe("pinned OSS templates", () => {
         );
         const seeded = seededTemplates(expected, preset, kind);
         await addReleaseScript(kind, seeded);
-        for (const [path, contents] of expectedContents(expected, seeded))
-          expect(writes.get(path), path).toBe(contents);
-        expect(
-          writes
-            .get("DEVELOPMENT.md")
-            ?.startsWith(
-              expected.runner.rewrite(
-                seeded.get("DEVELOPMENT.md") ?? "missing docs template",
-              ),
-            ),
-        ).toBe(true);
-        expect(writes.has("cliff.toml")).toBe(true);
-        expect(writes.has("CHANGELOG.md")).toBe(true);
-        for (const [path, fragment] of expected.contains)
-          expect(writes.get(path)).toContain(fragment);
-        for (const [path, fragment] of expected.excludes)
-          expect(writes.get(path)).not.toContain(fragment);
-        for (const [path, mode] of Object.entries(expected.fileModes))
-          expect(modes.get(path)).toBe(mode);
+        expectSeededFiles(recorder, expected, seeded);
         expect([...writes.keys()].sort()).toEqual(
           [
             ...new Set([

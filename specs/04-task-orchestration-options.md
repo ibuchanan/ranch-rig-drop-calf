@@ -15,6 +15,7 @@ the stable `lint` workflow without requiring an edit to a separate, centrally
 maintained list of checks?
 
 Two composition models are in scope:
+
 1. **Task-family aggregation:** a check contributes a package script whose name
    places it in a convention-based family; `lint` selects all scripts matching
    that family.
@@ -59,6 +60,7 @@ its hooks delegate rather than enumerate checks: pre-commit runs gitleaks and
 `lint` runs every single-level `lint:check:*` producer in parallel, and `check`
 runs the wider `{lint,test,size:check,pack:check}` workflow. Producers therefore
 own membership by declaring a `lint:check:*` script:
+
 - `lint:check:biome` from `biome` (all kinds); `lint:check:format` from `biome`
   also delegates to the standalone `format:check`;
 - `lint:check:typecheck` from `typescript` (all kinds) delegates to the
@@ -90,6 +92,7 @@ scripts exist, size and package checking. Those tasks are outside this lint
 comparison.
 
 Two properties of the current family are load-bearing:
+
 - `lint:check:*` matches exactly one colon-delimited level, so a deeper name such
   as `lint:check:biome:watch` does not join the aggregate.
 - `typecheck` and `format:check` are stable public scripts as well as lint
@@ -115,7 +118,7 @@ Conceptual package scripts:
     "lint:check:biome": "biome lint",
     "lint:check:prelint": "ast-grep scan ...",
     "lint:check:forge": "forge lint",
-    "lint:check:fallow": "fallow --fail-on-issues",
+    "lint:check:fallow": "fallow --fail-on-findings",
     "lint:check:typecheck": "npm run typecheck",
     "lint:check:format": "npm run format:check",
     "lint:check:docs": "npm run lint:docs"
@@ -177,7 +180,7 @@ Conceptual package scripts and project metadata:
     "lint": "nx run <project>:lint",
     "lint:check:biome": "biome lint",
     "lint:check:prelint": "ast-grep scan ...",
-    "lint:check:fallow": "fallow --fail-on-issues"
+    "lint:check:fallow": "fallow --fail-on-findings"
   },
   "nx": {
     "targets": {
@@ -239,6 +242,7 @@ A Turbo lint aggregate can therefore be modeled with dependencies such as
 must be written somewhere. If every linter capability contributes a Turbo task
 definition, Turbo can execute/cache those tasks, but that alone does not connect
 newly contributed tasks to `lint`. Either:
+
 - a central composer enumerates the selected task IDs and emits `turbo.json`; or
 - a pre-build step derives Turbo config from capability declarations.
 
@@ -289,6 +293,7 @@ declarations, consider adding a typed contribution concept separate from
 
 The composer would resolve only selected capabilities, reject duplicate task
 IDs, and build the execution model. A runner adapter could then emit either:
+
 - a package-script family and `run-p` command;
 - Nx targets and `dependsOn` edges;
 - Turbo task config with explicit prerequisites; or
@@ -333,6 +338,7 @@ be deterministic and tested from the resolved capability list.
 
 Before choosing a runner, reproduce these cases against generated manifests for
 all four kinds:
+
 1. `lint` runs without Git metadata and without Lefthook installed/configured.
 2. Only selected tasks run: Fallow is absent when opted out; Forge tasks occur
    only in `forge-app`; docs remains included where selected.
@@ -365,20 +371,20 @@ all four kinds:
   `src/capabilities/docs.ts`, `src/capabilities/typescript.ts`,
   `templates/git-hooks/lefthook.yml`, `src/core/package-json.ts`.
 - [`npm-run-all2`: glob-like script matching and
-  `run-p`](https://github.com/bcomnes/npm-run-all2/blob/master/docs/run-p.md),
+`run-p`](https://github.com/bcomnes/npm-run-all2/blob/master/docs/run-p.md),
   [`run-s`](https://github.com/bcomnes/npm-run-all2/blob/master/docs/run-s.md),
   and [Node `--run`
-  option](https://github.com/bcomnes/npm-run-all2/blob/master/README.md).
+option](https://github.com/bcomnes/npm-run-all2/blob/master/README.md).
 - [Nx project configuration and wildcard
-  `dependsOn`](https://nx.dev/docs/reference/project-configuration), [Nx task
-  model and inferred targets](https://nx.dev/docs/concepts/mental-model), [Nx
-  Bun support](https://nx.dev/docs/kb/use-bun), and [Nx root-level
-  tasks](https://nx.dev/docs/kb/root-level-scripts).
+`dependsOn`](https://nx.dev/docs/reference/project-configuration), [Nx task
+model and inferred targets](https://nx.dev/docs/concepts/mental-model), [Nx
+Bun support](https://nx.dev/docs/kb/use-bun), and [Nx root-level
+tasks](https://nx.dev/docs/kb/root-level-scripts).
 - [Turborepo task
-  configuration](https://turbo.build/repo/docs/crafting-your-repository/configuring-tasks)
+configuration](https://turbo.build/repo/docs/crafting-your-repository/configuring-tasks)
   and [package
-  configurations](https://turbo.build/repo/docs/reference/package-configurations).
+configurations](https://turbo.build/repo/docs/reference/package-configurations).
 - [Moon project task configuration](https://moonrepo.dev/docs/config/project),
   [task inheritance and merge
-  strategies](https://moonrepo.dev/docs/concepts/task-inheritance), and [Bun
-  handbook](https://moonrepo.dev/docs/guides/javascript/bun-handbook).
+strategies](https://moonrepo.dev/docs/concepts/task-inheritance), and [Bun
+handbook](https://moonrepo.dev/docs/guides/javascript/bun-handbook).

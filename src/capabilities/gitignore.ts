@@ -42,7 +42,7 @@ export function normalizeSet(name: string): string {
     .replace(/\s+patch$/u, "");
 }
 
-export type GitignoreSection = {
+type GitignoreSection = {
   set: string;
   heading: string;
   lines: string[];

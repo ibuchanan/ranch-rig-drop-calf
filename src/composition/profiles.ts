@@ -166,7 +166,7 @@ function projectKind(profile: string | undefined): ProjectKind {
 }
 
 /** Prepares fresh scaffolder output before capability init; never runs on update. */
-export type ScaffoldStep = (directory: Directory) => Promise<Directory>;
+type ScaffoldStep = (directory: Directory) => Promise<Directory>;
 
 // Order matters: Forge adoption renames scaffold source before preclean removes files.
 const SCAFFOLD_STEPS: Record<ProjectKind, ScaffoldStep[]> = {

@@ -19,6 +19,10 @@ Seed an owner-managed `.fallowrc.jsonc` that excludes `git-cliff`: the changelog
 script invokes its `git cliff` binary, which Fallow does not recognize as use
 of the dependency.
 
+Fallow 4 lowered several rules, including the complexity, CRAP, unresolved
+import, and unused member rules, from `error` to `warn`. The seeded config sets
+them back to `error` so `lint:check:fallow` keeps the Fallow 3 gate.
+
 Exclude `forge-app` (including `--preset all`) and `agent-skill`. Forge's
 manifest handlers and frontend resources are nonstandard entry points; we
 should establish reliable reachability before seeding a check that could

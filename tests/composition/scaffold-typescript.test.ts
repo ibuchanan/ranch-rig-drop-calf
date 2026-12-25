@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parseDocument } from "yaml";
 import { planScaffoldTypeScript } from "../../src/composition/scaffold.ts";
 import { ConflictError } from "../../src/core/errors.ts";

@@ -6,7 +6,7 @@ import { enforce, type Guard, withEnv } from "../../src/core/guards.ts";
 import type { RepositoryResult } from "../../src/core/repository-types.ts";
 import { inspectCheckout, sourceFingerprint } from "./checkout.ts";
 
-export type Expected = { branch: string; head?: string; fingerprint: string };
+type Expected = { branch: string; head?: string; fingerprint: string };
 type Delivery = {
   directory: string;
   artifacts: string;

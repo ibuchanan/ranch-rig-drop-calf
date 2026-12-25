@@ -3,6 +3,7 @@
 Use Podman if [Apple Container](install-apple-container.md) isn't available
 or you want an alternative.
 Start with a [working Homebrew installation](install-homebrew.md).
+
 1.  Install Podman:
 
     ```bash

@@ -3,6 +3,7 @@
 Use [Homebrew](https://brew.sh/)
 to install the local Dagger CLI
 and its container runtime.
+
 1.  If `brew --version` already works,
     skip installation.
     Otherwise, run the official interactive installer:

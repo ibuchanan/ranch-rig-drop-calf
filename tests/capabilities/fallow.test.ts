@@ -23,12 +23,13 @@ for (const kind of ["library", "tool"]) {
       );
       const config = await initialized.file(".fallowrc.jsonc").contents();
       expect(config).toContain('"git-cliff"');
+      expect(config).toContain('"high-cyclomatic-complexity": "error"');
       const pkg = JSON.parse(await initialized.file("package.json").contents());
       expect(pkg.scripts["lint:check:fallow"]).toBe(FALLOW_SCRIPT);
       expect(pkg.scripts["lint:fallow"]).toBeUndefined();
       expect(pkg.devDependencies.fallow).toBe(TOOL_VERSIONS.fallow);
       const edited = initialized
-        .withNewFile(".fallowrc.jsonc", '{"rules":{"unused-files":"off"}}\n')
+        .withNewFile(".fallowrc.jsonc", '{"rules":{"unused-file":"off"}}\n')
         .withNewFile(
           "package.json",
           JSON.stringify({
@@ -39,7 +40,7 @@ for (const kind of ["library", "tool"]) {
         );
       const updated = await module.update(edited, kind);
       expect(await updated.file(".fallowrc.jsonc").contents()).toBe(
-        '{"rules":{"unused-files":"off"}}\n',
+        '{"rules":{"unused-file":"off"}}\n',
       );
       const maintained = JSON.parse(
         await updated.file("package.json").contents(),

@@ -63,6 +63,7 @@ On Apple silicon, the script starts the default Apple Container engine if
 needed. Leave the runner unset to use that default; start any explicitly
 selected runner yourself. For the manual commands, have Dagger connected to a
 running engine before continuing.
+
 1. Create the app. `forge create` registers it in your developer space and
    supplies `manifest.yml` and `src/`:
 
@@ -169,6 +170,7 @@ selected optional capabilities at init, pass the same selection flags to validat
 The result is a starter configuration, **not a complete runnable
 application**: scripts, checks, and configuration, without source files or
 installed dependencies.
+
 - **Profiles:** `library`, `forge-app`, `tool`, and `agent-skill`.
   `--kind` is required; an unknown or ambiguous name fails before anything
   is generated.
@@ -185,6 +187,7 @@ installed dependencies.
   deterministic and generation works offline.
 
 Common options:
+
 - Package naming for `init` and `init-changes`: explicit `--package-name`
   first, then a nonblank scaffold `package.json` name, then the Dagger
   workspace directory name (the current directory in the examples above).

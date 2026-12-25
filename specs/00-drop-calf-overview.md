@@ -42,6 +42,7 @@ A human declares intent by choosing a profile (e.g., `library`, `forge-app`, `to
 ## 5. Capability contract
 
 Every capability requires `init`, `update`, and `validate`. A verb with no work is an explicit no-op with a non-empty, enumerable reason that answers why there is no work for that verb and anchors its documentation.
+
 - `init` seeds starting content and initial settings.
 - `update` applies the capability's documented policy and is idempotent for unchanged inputs and policy.
 - `validate` checks tool acceptance without changing the repository. It is not policy-aware: a tool-valid configuration passes even if it differs from the capability's baseline.
@@ -94,6 +95,7 @@ Detailed policies and substitutions belong to the owning capability's specificat
 ## 9. Repository initialization
 
 Top-level `init` composes these phases in order:
+
 1. Run scaffold steps to prepare fresh `forge create` output, or do nothing on an empty directory.
 2. Run every selected capability's `init` in profile order.
 3. Run every selected capability's `update` in profile order against the initialized repository.
@@ -104,6 +106,7 @@ Top-level `init` composes these phases in order:
 ## 10. Repository update and validation
 
 The former `sync` convergence engine is superseded by [ADR 0001](../docs/adr/0001-capability-verbs-by-intent.md). The canonical term is `update`.
+
 - Top-level `update` runs every selected capability's `update` in profile order against the supplied repository. The caller can review the resulting Git diff and commit it. Repeating an update with the same inputs and policy produces no changes.
 - Top-level `validate` independently runs every selected capability's `validate` against the same fully composed repository, reporting validated, skipped with a reason, or failed. It does not change repository contents or require prior initialization or update.
 - Neither `init` nor `update` automatically invokes validation for now. Any future automatic validation runs only after all mutation phases complete, since shared resources such as `package.json` and `manifest.yml` may be changed by several capabilities. Standalone validation remains available.
@@ -112,6 +115,7 @@ The former `sync` convergence engine is superseded by [ADR 0001](../docs/adr/000
 ## 11. Example-driven canonicalization
 
 Profiles may be derived from existing example repositories:
+
 1. Extract a `ProjectBlueprint` from each example repo.
 2. Canonicalize the set of blueprints into a profile (common scripts, dependencies, config files).
 3. Human reviews and curates the derived profile and its capability policies.
@@ -131,6 +135,7 @@ This is an optional workflow, not a requirement for the initial implementation.
 ## 13. Dagger's role
 
 Dagger provides the runtime seam for:
+
 - Reading existing directories (`dag.host().directory(...)`).
 - Rendering resulting directories and changesets.
 - Running containerized tools when needed (e.g., configuration validation, dependency installation, test suites).
@@ -142,6 +147,7 @@ Dagger does **not** track persistent project state. State lives in Git and in th
 
 The [OKF parity decision register](03-okf-parity-open-questions.md) records
 unresolved differences from the OKF example without changing current policy.
+
 - How should the README reflect the chosen test runner and other capabilities? Currently the base README is static.
 - Should profile selection support a default based on project metadata, or only explicit selection?
 - Should `update` support selecting only certain capability slots?
@@ -153,6 +159,7 @@ unresolved differences from the OKF example without changing current policy.
 These ideas from the [`init-repo`](https://github.com/ibuchanan/init-repo) design
 (`specs/esa-repo-init-spec.md`) have no counterpart here yet. Each needs its own
 decision before it is specified.
+
 - **Prerequisite report (`doctor`).** Report missing host tools that generated
   projects still need outside Dagger (`forge`, `secretspec`, `gitleaks`, `git`)
   without installing them. `validate` checks repositories, not hosts.

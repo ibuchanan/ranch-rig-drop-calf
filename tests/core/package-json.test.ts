@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Directory } from "@dagger.io/dagger";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { ConflictError, ParseError } from "../../src/core/errors.ts";
 import {
   assemblePackage,

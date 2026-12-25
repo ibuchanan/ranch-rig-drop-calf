@@ -17,6 +17,7 @@ flag already exists: profile
 ```
 
 Evidence gathered while migrating from Dagger 0.21:
+
 - The failure happens with and without `--profile` on the command line, and with
   any subcommand after the function (`entries`, `export`). `--help` works.
 - The CLI treats `profile` as a known flag name. `dagger --profile x version`
@@ -40,6 +41,7 @@ Rename the Dagger-facing argument `profile` to `kind` on `init`, `initChanges`,
 `update`, and `validate`. The CLI flag becomes `--kind`.
 
 The rename is limited to the Dagger boundary:
+
 - The internal concept stays "profile": `src/composition/profiles.ts`, the
   glossary, and the capability-composition code keep their names.
 - Accepted values and the output contract are unchanged.

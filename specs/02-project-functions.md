@@ -21,6 +21,7 @@ implementation choice, a function is the capability. Domain terms are defined in
 ## 2. Function contract
 
 Every function:
+
 - has a unique `name`;
 - declares `dependsOn` and `conflictsWith` (edges in the function graph);
 - **plans before mutating**: all operations (file edits, commands, installs, conflicts) are
@@ -204,6 +205,7 @@ replaced by name, description, owner staff ID, and copyright year. The entity ca
 optional annotations for package names and GitHub/Jira links (examples in template).
 
 Under [ADR 0001](../docs/adr/0001-capability-verbs-by-intent.md):
+
 - **init** replaces seed tokens:
   - `[Catalog name]` → `metadata.name`: sanitized lowercase ASCII letters, digits, `.`, `_`, `-`; max 63 chars, alphanumeric start and end.
   - `[Project name]` → `metadata.title`: original project name, no sanitization.
@@ -319,6 +321,7 @@ declares a `PINNED_OSS` template source and is selected after `package-metadata`
 and before `node` in the initialization order.
 
 Policy:
+
 - **init** seeds all six files (`LICENSE`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`,
   `README.md`, `SECURITY.md`, `.atlassian/OWNER`) from templates
   with catalog-driven substitution:
@@ -357,6 +360,7 @@ available offline. The pinned bytes carry a macOS rule that only matches with
 literal CR characters, so the file is preserved `-text` in `.gitattributes`.
 
 Policy:
+
 - **init** builds `.gitignore` from selected sets with two owned blocks:
   - A topic block with `# Created by <URL>` / `# End of <URL>` markers recording the
     actual selected topics and a generated `# Edit at` URL for regeneration.
@@ -397,6 +401,7 @@ which is why Forge apps use `.nvmrc` and `app.runtime.name` instead. Libraries
 and other Node-selecting kinds may declare their own consumer
 compatibility after initialization; they forgo an automatically generated npm
 install-time engine warning.
+
 - **`.nvmrc`:** Init seeds the selected major (`22` for libraries, otherwise
   `24`) with a trailing newline, skipped for `tool`. Update creates or replaces
   the whole file when present.
@@ -450,6 +455,7 @@ agreement between pins.
 ### `forge-manifest`
 
 Forge-app-only capability that owns `manifest.yml`'s `app.runtime.name` key.
+
 - **init** is an explicit no-op: `forge create` or the owner supplies the manifest.
   Drop Calf does not seed app identity or module wiring. Top-level init includes
   normal final update pass; there is no early scaffold-specific runtime mutation.
@@ -528,6 +534,7 @@ emits platform-specific executables from TypeScript source without requiring Nod
 
 The command compiles TypeScript source directly to a native executable. Source
 layout is assumed: `src/index.ts` as entry point, `dist/cli` as output.
+
 - **update** enforces the build script without recompiling source.
 - **validate** is an explicit no-op: "Binary compilation executes bundling and emits an
   executable; it belongs to the build workflow, not configuration validation."
@@ -542,6 +549,7 @@ The release workflow owns `devDependencies["git-cliff"]` at
 `TOOL_VERSIONS.gitCliff` and `scripts.changelog`:
 `git cliff --config cliff.toml --unreleased -o CHANGELOG.md`. It is selected for
 every kind, including `agent-skill`.
+
 - **init** seeds the tool pin and command and overlays `templates/changelog` for
   `cliff.toml` and `CHANGELOG.md`. Init is fresh-repository setup, not a maintenance
   rerun.
@@ -572,6 +580,7 @@ Forge-only SecretSpec workflow, delegated to
 declarations stay in `secretspec.toml`; Fence Rider carries every helper. SecretSpec,
 the Forge CLI and Gitleaks remain external prerequisites; the capability never
 installs them or injects secret values.
+
 - **init** overlays one asset from `templates/secretspec`: owner-managed
   `secretspec.toml`. The TOML project name is substituted with string escaping.
   `FORGE_SITE` is required, with no assumed site; `FORGE_PRODUCT` and
@@ -615,6 +624,7 @@ scripts: `format` (`biome format --write`), `format:check` (`biome format`),
 `lint:check:biome` (`biome lint`), `lint:check:format` (runs `format:check`),
 and `lint:fix` (`biome lint --write`). It never owns
 `lint`, hook dispatch, or unrelated package fields.
+
 - **init** seeds the dependency and scripts, and overlays `templates/biome` for
   every kind. Its authored `biome.jsonc` schema matches the registry pin, enforced
   by a test. `.editorconfig` contains `[*]` defaults and a Markdown
@@ -651,6 +661,7 @@ Every kind includes the documentation workflow: `devDependencies.cspell` at
 `TOOL_VERSIONS.cspell`, `devDependencies["markdownlint-cli2"]` at
 `TOOL_VERSIONS.markdownlintCli2`, and `scripts["lint:docs"]`:
 `markdownlint-cli2 "**/*.md" && cspell lint "**/*.md"`.
+
 - **init** seeds both tool pins and the command and overlays `templates/docs`.
   The tree includes the four Diátaxis placeholders, `DEVELOPMENT.md`, `specs/spec.md`,
   `.markdownlint-cli2.jsonc`, and `.cspell.jsonc`. These are starting content, not
@@ -689,10 +700,12 @@ The `prelint` capability is selected only for `forge-app`. It owns
 `devDependencies["@ast-grep/cli"]` at `TOOL_VERSIONS.astGrep` and
 `devDependencies["@forge-ahead/prelint"]` at `TOOL_VERSIONS.forgePrelint`
 (`github:ibuchanan/tool-forge-prelint-ast-grep` by default), plus two scripts:
+
 - `lint:check:prelint`: `ast-grep scan --globs '!specs/**' --globs '!node_modules/**' --config ./node_modules/@forge-ahead/prelint/sgconfig.ecosol.yml`
 - `lint:check:forge`: `forge lint`
 
 Policy:
+
 - **init** is an explicit no-op: "Prelint has no repository-local configuration to
   seed; its rules ship in the dependency package, and its package.json contribution
   supplies the tool dependencies and scripts." Init applies that contribution after
@@ -737,6 +750,7 @@ The `.` export has `import` with `types: "./dist/index.d.ts"` and
 `default: "./dist/index.mjs"`, and `require` with `types: "./dist/index.d.cts"`
 and `default: "./dist/index.cjs"`. Additional entries, dependency externals,
 subpath exports and publishing paths are library-specific owner settings.
+
 - **update**: its package.json contribution (§3) enforces `scripts.build`;
   `devDependencies.tsdown` is seed, kept fresh.
   Both build scripts are enforced whole; `tsdown.config.json` enforces only
@@ -772,6 +786,7 @@ Only `library` selects this capability by default. Its policy owns
 `scripts.pack:check` (`npm run build && sh scripts/pack-check.sh`) and
 `scripts/pack-check.sh`; it reuses the library-build command rather than defining
 another build pipeline.
+
 - **init** seeds exact `publint` and `@arethetypeswrong/cli` devDependency pins
   from `pins/package.json` and overlays `templates/package-check`. No checker
   configuration or consumer fixtures are seeded; ATTW's default strict profile
@@ -812,6 +827,7 @@ TypeScript owns `devDependencies.typescript`, `scripts.typecheck`, both root tsc
 and `scripts.build` except in the library composition, where library-build alone owns it.
 `@types/node` belongs to Node. The compiler range comes from `TOOL_VERSIONS.typescript`;
 there is no `dev` script.
+
 - **init** seeds the compiler and owned scripts and overlays `templates/typescript`.
   The final update pass sees all declared dependencies, including Vitest and tsdown,
   before applying the conditional compiler policy. Vitest does not seed a tsconfig.
@@ -873,6 +889,7 @@ its conditional module pair, rootDir, and ambient types. Other options such as `
 it is an optional tsdown optimization. Malformed JSONC, duplicate keys, non-object roots
 or compilerOptions, and malformed package scripts/devDependencies fail before a result
 is returned. Matching config bytes remain unchanged; a second update changes nothing.
+
 - **validate** runs the capability-selected compiler's `tsc --showConfig --project <file>`
   for both baseline configs and any existing declaration config in a Node-baseline
   container with a read-only repository mount.
@@ -921,6 +938,7 @@ Each kind selects an authored `AGENTS.md` template through the shared
 capability's `guidance` option. Each template names the package manager and
 its iteration and handoff checks. The repository owns the guidance after
 initialization; there is no Drop Calf-maintained content block.
+
 - **init** seeds the selected guidance during first-time setup, replacing any
   scaffolder guidance removed by scaffold preparation. It is enabled by default
   for every kind; `--without aidev` excludes the capability from all three
@@ -985,6 +1003,7 @@ other capability rather than writing guidance separately.
 
 The `skills` capability is selected for `forge-app` only. It seeds these dev
 dependencies from `pins/package.json`:
+
 - `agent-skills-toolkit`: `github:ibuchanan/agent-skills-toolkit`
 - `skill-wrangler`: `github:ibuchanan/ranch-hand-skill-wrangler.git`
 
@@ -1001,12 +1020,14 @@ explicitly install the dependencies before running the updated prepare workflow.
 The `skill-toolkit` capability is selected only for `agent-skill`. It owns
 `devDependencies["agent-skills-toolkit"]` at `TOOL_VERSIONS.agentSkillsToolkit`
 (`github:ibuchanan/agent-skills-toolkit` by default) and two scripts:
+
 - `lint:check:skills`: `check-skill --all`, a `lint:check:*` producer that
   validates every `skills/*/SKILL.md` and its references.
 - `skill:new`: `init-skill`, which scaffolds `skills/<name>/` with `SKILL.md`,
   `scripts/`, `assets/`, `references/`, and `evals/`.
 
 Policy:
+
 - **init** is an explicit no-op: Skill toolkit owns no files; skills are created
   with `skill:new`, so no skill content is seeded.
 - **update** enforces both scripts. The toolkit GitHub reference is seed that
@@ -1091,6 +1112,7 @@ The library profile selects `cleanBuild({ reinstall: true })`, contributing
 Other kinds retain the default `rm -rf dist`. Generated projects assume a
 POSIX-compatible shell and `rm`; native Windows shell support is outside this
 policy. No dependency or configuration file is introduced.
+
 - **init** is an explicit no-op: "Clean build owns no files to seed; its package.json
   contribution supplies the clean script." The contribution supplies the selected
   command during initialization as well as maintenance.
@@ -1168,6 +1190,7 @@ The `size-limit` capability is selected only for `forge-app`. It owns
 version, so separate pins or independently resolving ranges can be incompatible.
 Version 14 requires Node `^22.19.0 || ^24.5.0 || >=26.0.0`, which the seeded
 Node 24 baseline satisfies when installed at version 24.5 or later.
+
 - **init** seeds both tool pins, the command, and one `package.json["size-limit"]`
   budget with a `10 kB` limit: `Forge app bundle` at `dist/**/*.js` for Forge apps.
   It replaces scaffold budgets during fresh initialization and declares no template tree.
@@ -1215,6 +1238,7 @@ configuration. Per-kind selections: `library` includes `pack:check`;
 `forge-app` includes `size:check`; all kinds include `lint` and `test`.
 
 Producers own membership through single-level `lint:check:*` scripts:
+
 - Biome contributes `lint:check:biome` (`biome lint`) and `lint:check:format` delegates to standalone `format:check`.
 - TypeScript contributes `lint:check:typecheck` delegating to standalone `typecheck`.
 - Prelint contributes `lint:check:prelint` (ast-grep scan) and `lint:check:forge` (forge lint) on Forge apps.
@@ -1274,6 +1298,7 @@ policies can prevent preparation. Git consumers must allow the required build
 scripts under their package manager's policy or use a prebuilt package; hook
 failure tolerance cannot supply a missing distributable. Drop Calf does not seed
 trust allowlists or bypass script-disabling settings.
+
 - **init** seeds the pin, scripts, and authored `templates/git-hooks/lefthook.yml`
   for every kind. Pre-commit runs gitleaks and formatting; pre-push runs
   `npm run check` (`bun run check` for tools and agent skills). Optional check

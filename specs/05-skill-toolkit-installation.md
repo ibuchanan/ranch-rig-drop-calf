@@ -30,6 +30,7 @@ pinned to `github:ibuchanan/agent-skills-toolkit` and contributes two scripts:
 `lint:check:skills` (`check-skill --all`) and `skill:new` (`init-skill`).
 
 Checked against the toolkit repository, that wiring cannot work yet:
+
 - The toolkit's `package.json` has no `bin` field, so installing it links no
   `check-skill` or `init-skill` into `node_modules/.bin`.
 - The executables the toolkit documents are build output in `/scripts/`, which
@@ -47,6 +48,7 @@ Checked against the toolkit repository, that wiring cannot work yet:
 
 Skills are distributed by a skills-specific tool chain (the `skills` CLI),
 not by the npm install of a library. Two distinct needs follow:
+
 - **Tooling for authors** (the CLIs) is a dev dependency of an `agent-skill`
   repository, so npm or Git-ref distribution is reasonable for it.
 - **The skills themselves**, for the toolkit's own authoring skills and for
@@ -59,6 +61,7 @@ not by the npm install of a library. Two distinct needs follow:
 Run on 2026-10-22 with `skills` 1.7.4, invoked through `npx` (the `agent-skill`
 kind itself uses Bun, so seeded scripts use `bun`/`bunx`) against the toolkit at commit
 `d44a370` and an empty wrangler project (`ranch-hand-skill-wrangler`).
+
 - `skills add ibuchanan/agent-skills-toolkit --list` found all five toolkit
   skills from their `skills/<name>/SKILL.md` layout, with descriptions. No
   toolkit change was needed for discovery.
@@ -87,6 +90,7 @@ change, a revision can be pinned, and the layout is the shared
 
 The delivery works, but the content is not yet self-contained. The installed
 skills assume the toolkit repository around them:
+
 - `develop-skill-evals` reads `specs/references/agent-skills/skill-format.md`
   and `specs/references/prompt-engineering/skill-composition.md`, and runs
   `scripts/init-skill-eval`.

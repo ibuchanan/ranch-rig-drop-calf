@@ -21,6 +21,7 @@ init or update for now; it checks tool acceptance, not kind-policy compliance.
 ## 2. Kind contract
 
 Every kind:
+
 - has a unique `name` and is explicitly selected; there is no metadata-based default kind;
 - fills **every** capability slot with exactly one implementation or an explicit no-op
   (a slot may be empty, but only deliberately);
@@ -44,6 +45,7 @@ Every kind:
 | Clean         | rm -rf node_modules package-lock.json dist | rm -rf dist               | rm -rf dist                 | rm -rf dist                 |
 
 Kind-specific policies:
+
 - **Package privacy:** every kind starts with `private: true`. Update enforces this
   for `forge-app` and `agent-skill`; `tool` and `library` preserve later owner changes
   to `private` so they can become npm-published artifacts.
@@ -94,6 +96,7 @@ Each kind additionally selects project-functions (see
 <!-- capability-inventory:end -->
 
 Notes:
+
 - Forge testing (Vitest) runs before TypeScript in the ordered composition: its
   dependency update must be visible to compiler-policy reconciliation on the first pass.
   The generated inventory follows `src/composition/profiles.ts` execution order.
@@ -129,6 +132,7 @@ Notes:
 ## 7. Testing expectations
 
 Per kind, tests must assert:
+
 - every slot is filled or explicitly no-op (no accidental gaps);
 - the stable developer API scripts exist and match the kind's slot implementations;
 - kind-specific policy holds (e.g., `forge-app` has no `tsdown` dependency and no

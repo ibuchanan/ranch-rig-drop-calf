@@ -60,7 +60,7 @@ export function catalogCopyrightDate(date: unknown): string {
   return match[0];
 }
 
-export type CatalogSeed = {
+type CatalogSeed = {
   name: string;
   owner: string;
   type: string;
