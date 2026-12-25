@@ -3,7 +3,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -12,13 +11,13 @@ import { dirname, join } from "node:path";
 import { dag } from "@dagger.io/dagger";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
+import { scratchRoots } from "../support/e2e.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
-const repo = join(import.meta.dir, "../..");
+const scratchRoot = scratchRoots();
 
 test("packed library supports ESM and CommonJS consumers with sibling declarations and owner subpaths", async () => {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  const root = mkdtempSync(join(repo, ".scratch/tmp_rovo_library_build_"));
+  const root = scratchRoot("library_build");
   const source = mockModuleSource();
   const stub = spyOn(dag, "directory").mockImplementation(() =>
     mockDirectory(),
@@ -216,6 +215,5 @@ test("packed library supports ESM and CommonJS consumers with sibling declaratio
   } finally {
     stub.mockRestore();
     source.mockRestore();
-    rmSync(root, { recursive: true, force: true });
   }
 }, 300_000);

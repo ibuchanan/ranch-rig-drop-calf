@@ -1,19 +1,18 @@
-import { afterEach, beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { buildProject } from "../../src/composition/profiles.ts";
 import { seedTemplates } from "../../src/core/templates.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { scratchRoots } from "../support/e2e.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
 beforeAll(() => {
@@ -21,11 +20,7 @@ beforeAll(() => {
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout.trim()).toBe(`git-cliff ${TOOL_VERSIONS.gitCliff}`);
 });
-const roots: string[] = [];
-afterEach(() => {
-  for (const root of roots.splice(0))
-    rmSync(root, { recursive: true, force: true });
-});
+const scratchRoot = scratchRoots();
 function run(cwd: string, command: string, ...args: string[]) {
   return spawnSync(command, args, {
     cwd,
@@ -44,10 +39,7 @@ const read = (cwd: string, path: string) =>
 const release = (cwd: string, ...args: string[]) =>
   run(cwd, process.execPath, "run", "release", ...args);
 async function fixture(kind = "library", checks?: string, initial = false) {
-  const scratch = join(import.meta.dir, "../../.scratch");
-  mkdirSync(scratch, { recursive: true });
-  const root = mkdtempSync(join(scratch, "tmp_rovo_release_"));
-  roots.push(root);
+  const root = scratchRoot("release");
   const cwd = join(root, "work");
   const remote = join(root, "remote.git");
   mkdirSync(join(cwd, "scripts"), { recursive: true });

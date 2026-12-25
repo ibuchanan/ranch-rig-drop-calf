@@ -1,24 +1,17 @@
 import { expect, spyOn, test } from "bun:test";
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dag } from "@dagger.io/dagger";
 import { DropCalf } from "../../src/index.ts";
+import { scratchRoots } from "../support/e2e.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
-const repo = join(import.meta.dir, "../..");
+const scratchRoot = scratchRoots();
 
 test("installing a controlled Git dependency prepares its consumable library distributable", async () => {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  const root = mkdtempSync(join(repo, ".scratch/tmp_rovo_git_prepare_"));
+  const root = scratchRoot("git_prepare");
   const source = mockModuleSource();
   const empty = spyOn(dag, "directory").mockImplementation(() =>
     mockDirectory(),
@@ -150,6 +143,5 @@ test("installing a controlled Git dependency prepares its consumable library dis
   } finally {
     empty.mockRestore();
     source.mockRestore();
-    rmSync(root, { recursive: true, force: true });
   }
 }, 240_000);

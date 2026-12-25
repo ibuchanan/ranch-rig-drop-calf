@@ -3,7 +3,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -11,13 +10,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
+import { daggerCall, scratchRoots } from "../support/e2e.ts";
 
-const repo = join(import.meta.dir, "../..");
+const scratchRoot = scratchRoots(afterAll);
+
 let root: string;
 
 beforeAll(() => {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  root = mkdtempSync(join(repo, ".scratch/tmp_rovo_lint_e2e_"));
+  root = scratchRoot("lint_e2e");
   const tools = join(root, "tools");
   mkdirSync(tools);
   writeFileSync(
@@ -35,40 +35,27 @@ beforeAll(() => {
   expect(existsSync(join(tools, "node_modules/.bin/lefthook"))).toBe(false);
 }, 90_000);
 
-afterAll(() => {
-  if (root) rmSync(root, { recursive: true, force: true });
-});
-
 for (const kind of ["library", "tool", "forge-app", "agent-skill"]) {
   test(`Dagger-generated ${kind} lint runs from Bun and npm without Git or Lefthook`, () => {
     const input = join(root, `${kind}-input`);
     const app = join(root, `${kind} project`);
     mkdirSync(input);
-    execFileSync(
-      "dagger",
-      [
-        "--progress",
-        "plain",
-        "call",
-        "-m",
-        repo,
-        "init",
-        "--directory",
-        input,
-        "--kind",
-        kind,
-        "--owner",
-        "tester",
-        "--package-name",
-        "sample",
-        ...(kind === "library" || kind === "tool"
-          ? ["--without-functions", "fallow"]
-          : []),
-        "export",
-        "--path",
-        app,
-      ],
-      { cwd: repo, timeout: 120_000, stdio: "pipe" },
+    daggerCall(
+      "init",
+      "--directory",
+      input,
+      "--kind",
+      kind,
+      "--owner",
+      "tester",
+      "--package-name",
+      "sample",
+      ...(kind === "library" || kind === "tool"
+        ? ["--without-functions", "fallow"]
+        : []),
+      "export",
+      "--path",
+      app,
     );
     const pkg = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
     expect(pkg.devDependencies["npm-run-all2"]).toBe(TOOL_VERSIONS.npmRunAll2);

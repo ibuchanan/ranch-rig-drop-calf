@@ -1,169 +1,136 @@
 import { expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
+import { daggerCall, scratchRoots, validation } from "../support/e2e.ts";
 
-const repo = join(import.meta.dir, "../..");
-
-function root() {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  return mkdtempSync(join(repo, ".scratch/tmp_rovo_typescript_e2e_"));
-}
-
-function call(...args: string[]) {
-  return execFileSync(
-    "dagger",
-    ["--progress", "plain", "call", "-m", repo, ...args],
-    {
-      cwd: repo,
-      encoding: "utf8",
-      timeout: 240_000,
-      stdio: "pipe",
-      env: { ...process.env, DAGGER_NO_NAG: "1" },
-    },
-  );
-}
-
-function report(directory: string): { status: string; reason?: string } {
-  return JSON.parse(
-    call("validate", "--directory", directory, "--kind", "tool"),
-  ).find((entry: { capability: string }) => entry.capability === "typescript");
-}
+const scratchRoot = scratchRoots();
+const report = (directory: string) =>
+  validation(directory, "tool", "typescript");
 
 for (const kind of ["library", "forge-app", "tool", "agent-skill"]) {
   test(`Dagger ${kind} TypeScript init, update, validation and trigger removal`, () => {
-    const temporary = root();
-    try {
-      const input = join(temporary, "input");
-      const initialized = join(temporary, "initialized");
-      const updated = join(temporary, "updated");
-      const reset = join(temporary, "reset");
-      mkdirSync(input);
-      call(
-        "init",
-        "--directory",
-        input,
-        "--kind",
-        kind,
-        "--owner",
-        "tester",
-        "--package-name",
-        "sample",
-        "export",
-        "--path",
-        initialized,
-      );
-      expect(
-        call(
-          "update",
-          "--directory",
-          initialized,
-          "--kind",
-          kind,
-          "changes",
-          "--from",
-          initialized,
-          "is-empty",
-        ).trim(),
-      ).toBe("true");
-      mkdirSync(join(initialized, "src"));
-      // showConfig accepts source with a type error; validation must not compile it.
-      writeFileSync(
-        join(initialized, "src/index.ts"),
-        'export const value: number = "wrong";\n',
-      );
-      const basePath = join(initialized, "tsconfig.json");
-      const base = readFileSync(basePath, "utf8");
-      writeFileSync(
-        basePath,
-        base.replace(
-          '"strict": true',
-          '"strict": false,\n    "paths": { "@/*": ["src/*"] } /* owner alias */',
-        ),
-      );
-      call(
+    const temporary = scratchRoot("typescript_e2e");
+    const input = join(temporary, "input");
+    const initialized = join(temporary, "initialized");
+    const updated = join(temporary, "updated");
+    const reset = join(temporary, "reset");
+    mkdirSync(input);
+    daggerCall(
+      "init",
+      "--directory",
+      input,
+      "--kind",
+      kind,
+      "--owner",
+      "tester",
+      "--package-name",
+      "sample",
+      "export",
+      "--path",
+      initialized,
+    );
+    expect(
+      daggerCall(
         "update",
         "--directory",
         initialized,
         "--kind",
         kind,
-        "export",
-        "--path",
-        updated,
-      );
-      const text = readFileSync(join(updated, "tsconfig.json"), "utf8");
-      expect(text).toContain("/* owner alias */");
-      const parsed = ts.parseConfigFileTextToJson("tsconfig.json", text).config;
-      expect(parsed.compilerOptions.strict).toBe(true);
-      expect(parsed.compilerOptions.types).toEqual(
-        kind === "tool" ? ["bun"] : ["node"],
-      );
-      expect(parsed.compilerOptions.paths).toEqual({ "@/*": ["src/*"] });
-      expect(parsed.compilerOptions.moduleResolution).toBe(
-        kind === "library" || kind === "tool" ? "Bundler" : "Node",
-      );
-      expect(
-        call(
-          "update",
-          "--directory",
-          updated,
-          "--kind",
-          kind,
-          "changes",
-          "--from",
-          updated,
-          "is-empty",
-        ).trim(),
-      ).toBe("true");
-      expect(report(updated).status).toBe("validated");
-      expect(readFileSync(join(updated, "tsconfig.json"), "utf8")).toBe(text);
-      const pkgPath = join(updated, "package.json");
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-      delete pkg.devDependencies.vitest;
-      delete pkg.devDependencies.tsdown;
-      writeFileSync(pkgPath, JSON.stringify(pkg));
-      call(
+        "changes",
+        "--from",
+        initialized,
+        "is-empty",
+      ).trim(),
+    ).toBe("true");
+    mkdirSync(join(initialized, "src"));
+    // showConfig accepts source with a type error; validation must not compile it.
+    writeFileSync(
+      join(initialized, "src/index.ts"),
+      'export const value: number = "wrong";\n',
+    );
+    const basePath = join(initialized, "tsconfig.json");
+    const base = readFileSync(basePath, "utf8");
+    writeFileSync(
+      basePath,
+      base.replace(
+        '"strict": true',
+        '"strict": false,\n    "paths": { "@/*": ["src/*"] } /* owner alias */',
+      ),
+    );
+    daggerCall(
+      "update",
+      "--directory",
+      initialized,
+      "--kind",
+      kind,
+      "export",
+      "--path",
+      updated,
+    );
+    const text = readFileSync(join(updated, "tsconfig.json"), "utf8");
+    expect(text).toContain("/* owner alias */");
+    const parsed = ts.parseConfigFileTextToJson("tsconfig.json", text).config;
+    expect(parsed.compilerOptions.strict).toBe(true);
+    expect(parsed.compilerOptions.types).toEqual(
+      kind === "tool" ? ["bun"] : ["node"],
+    );
+    expect(parsed.compilerOptions.paths).toEqual({ "@/*": ["src/*"] });
+    expect(parsed.compilerOptions.moduleResolution).toBe(
+      kind === "library" || kind === "tool" ? "Bundler" : "Node",
+    );
+    expect(
+      daggerCall(
         "update",
         "--directory",
         updated,
         "--kind",
         kind,
-        "export",
-        "--path",
-        reset,
-      );
-      // Update never re-adds removed tool dependencies, so removing the
-      // triggers selects the runtime baseline (Bun remains Bundler-based).
-      const check = ts.parseConfigFileTextToJson(
-        "tsconfig.typecheck.json",
-        readFileSync(join(reset, "tsconfig.typecheck.json"), "utf8"),
-      ).config;
-      expect(
-        JSON.parse(readFileSync(join(reset, "package.json"), "utf8"))
-          .devDependencies,
-      ).not.toContainAnyKeys(["vitest", "tsdown"]);
-      expect(check.compilerOptions).toMatchObject({
-        module: "ESNext",
-        moduleResolution: kind === "tool" ? "Bundler" : "Node",
-        rootDir: ".",
-        types:
-          kind === "tool"
-            ? ["bun"]
-            : kind === "forge-app"
-              ? ["node"]
-              : ["node", "bun"],
-      });
-      expect(check.include).toEqual(["src", "test", "tests"]);
-    } finally {
-      rmSync(temporary, { recursive: true, force: true });
-    }
+        "changes",
+        "--from",
+        updated,
+        "is-empty",
+      ).trim(),
+    ).toBe("true");
+    expect(report(updated).status).toBe("validated");
+    expect(readFileSync(join(updated, "tsconfig.json"), "utf8")).toBe(text);
+    const pkgPath = join(updated, "package.json");
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+    delete pkg.devDependencies.vitest;
+    delete pkg.devDependencies.tsdown;
+    writeFileSync(pkgPath, JSON.stringify(pkg));
+    daggerCall(
+      "update",
+      "--directory",
+      updated,
+      "--kind",
+      kind,
+      "export",
+      "--path",
+      reset,
+    );
+    // Update never re-adds removed tool dependencies, so removing the
+    // triggers selects the runtime baseline (Bun remains Bundler-based).
+    const check = ts.parseConfigFileTextToJson(
+      "tsconfig.typecheck.json",
+      readFileSync(join(reset, "tsconfig.typecheck.json"), "utf8"),
+    ).config;
+    expect(
+      JSON.parse(readFileSync(join(reset, "package.json"), "utf8"))
+        .devDependencies,
+    ).not.toContainAnyKeys(["vitest", "tsdown"]);
+    expect(check.compilerOptions).toMatchObject({
+      module: "ESNext",
+      moduleResolution: kind === "tool" ? "Bundler" : "Node",
+      rootDir: ".",
+      types:
+        kind === "tool"
+          ? ["bun"]
+          : kind === "forge-app"
+            ? ["node"]
+            : ["node", "bun"],
+    });
+    expect(check.include).toEqual(["src", "test", "tests"]);
   }, 240_000);
 }
 
@@ -222,33 +189,29 @@ for (const { name, config, check, base, source = true, status } of [
   { name: "partial pair", config: "{}", check: undefined, status: "failed" },
 ]) {
   test(`Dagger TypeScript validation: ${name}`, () => {
-    const temporary = root();
-    try {
-      const files = [
-        ["tsconfig.json", config],
-        ["tsconfig.typecheck.json", check],
-        ["base.json", base],
-      ].filter((entry): entry is [string, string] => entry[1] !== undefined);
-      for (const [file, contents] of files)
-        writeFileSync(join(temporary, file), contents);
-      if (source) {
-        mkdirSync(join(temporary, "src"));
-        writeFileSync(
-          join(temporary, "src/index.ts"),
-          'const value: number = "wrong";\n',
-        );
-      }
-      const result = report(temporary);
-      expect(result.status, result.reason).toBe(status);
-      if (status !== "validated")
-        expect(result.reason?.length ?? 0).toBeGreaterThan(0);
-      // Validation reads the configs; it must never rewrite them.
-      for (const [file, contents] of files.filter(([file]) =>
-        file.startsWith("tsconfig"),
-      ))
-        expect(readFileSync(join(temporary, file), "utf8")).toBe(contents);
-    } finally {
-      rmSync(temporary, { recursive: true, force: true });
+    const temporary = scratchRoot("typescript_e2e");
+    const files = [
+      ["tsconfig.json", config],
+      ["tsconfig.typecheck.json", check],
+      ["base.json", base],
+    ].filter((entry): entry is [string, string] => entry[1] !== undefined);
+    for (const [file, contents] of files)
+      writeFileSync(join(temporary, file), contents);
+    if (source) {
+      mkdirSync(join(temporary, "src"));
+      writeFileSync(
+        join(temporary, "src/index.ts"),
+        'const value: number = "wrong";\n',
+      );
     }
+    const result = report(temporary);
+    expect(result.status, result.reason).toBe(status);
+    if (status !== "validated")
+      expect(result.reason?.length ?? 0).toBeGreaterThan(0);
+    // Validation reads the configs; it must never rewrite them.
+    for (const [file, contents] of files.filter(([file]) =>
+      file.startsWith("tsconfig"),
+    ))
+      expect(readFileSync(join(temporary, file), "utf8")).toBe(contents);
   }, 240_000);
 }

@@ -3,10 +3,8 @@ import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -14,9 +12,11 @@ import { dirname, join } from "node:path";
 import { dag } from "@dagger.io/dagger";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
+import { scratchRoots } from "../support/e2e.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
 
-const repo = join(import.meta.dir, "../..");
+const scratchRoot = scratchRoots(afterAll);
+
 let root: string;
 let generated: Map<string, string>;
 const run = (cwd: string, script: string) =>
@@ -28,8 +28,7 @@ const run = (cwd: string, script: string) =>
   });
 
 beforeAll(async () => {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  root = mkdtempSync(join(repo, ".scratch/tmp_rovo_package_check_"));
+  root = scratchRoot("package_check");
   mkdirSync(join(root, "tmp"));
   const source = mockModuleSource();
   const empty = spyOn(dag, "directory").mockImplementation(() =>
@@ -68,10 +67,6 @@ beforeAll(async () => {
   );
   expect(installed.status, installed.stdout + installed.stderr).toBe(0);
 }, 180_000);
-
-afterAll(() => {
-  if (root) rmSync(root, { recursive: true, force: true });
-});
 
 function fixture(name: string) {
   const cwd = join(root, name);

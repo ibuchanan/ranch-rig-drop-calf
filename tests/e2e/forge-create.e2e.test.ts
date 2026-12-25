@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   forgeRuntimeFromNvmrc,
@@ -15,6 +8,9 @@ import {
 } from "../../src/capabilities/forge-manifest.ts";
 import { NODE_NVMRC } from "../../src/capabilities/node.ts";
 import { planScaffoldTypeScript } from "../../src/composition/scaffold.ts";
+import { daggerCall, scratchRoots } from "../support/e2e.ts";
+
+const scratchRoot = scratchRoots();
 
 /**
  * End to end: `forge create` -> `init-changes` -> export.
@@ -30,7 +26,6 @@ import { planScaffoldTypeScript } from "../../src/composition/scaffold.ts";
  * `FORGE_E2E_DEV_SPACE` passes `--developer-space-id` for non-interactive runs.
  */
 const enabled = process.env.DROP_CALF_E2E === "1";
-const repo = join(import.meta.dir, "../..");
 const template = process.env.FORGE_E2E_TEMPLATE ?? "blank";
 const space = process.env.FORGE_E2E_DEV_SPACE;
 
@@ -112,34 +107,22 @@ function expectScaffoldKept(
 
 describe.skipIf(!enabled)("forge create then init", () => {
   test("a fresh scaffold becomes a Drop Calf project and keeps its app", () => {
-    mkdirSync(join(repo, ".scratch"), { recursive: true });
-    const root = mkdtempSync(join(repo, ".scratch/tmp_rovo_forge_create_"));
+    const root = scratchRoot("forge_create");
     const app = join(root, "app");
-    try {
-      run("forge", forgeCreateArguments(), root);
-      const captured = captureScaffold(app);
-      run(
-        "dagger",
-        [
-          "call",
-          "-m",
-          repo,
-          "init-changes",
-          "--directory",
-          app,
-          "--kind",
-          "forge-app",
-          "--owner",
-          "tester",
-          "export",
-          "--path",
-          app,
-        ],
-        root,
-      );
-      expectScaffoldKept(app, captured);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    run("forge", forgeCreateArguments(), root);
+    const captured = captureScaffold(app);
+    daggerCall(
+      "init-changes",
+      "--directory",
+      app,
+      "--kind",
+      "forge-app",
+      "--owner",
+      "tester",
+      "export",
+      "--path",
+      app,
+    );
+    expectScaffoldKept(app, captured);
   }, 600_000);
 });

@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { buildProject } from "../../src/composition/profiles.ts";
+import { daggerCall, scratchRoots } from "../support/e2e.ts";
+
+const scratchRoot = scratchRoots(afterAll);
 
 // Opt in: requires Dagger and network access, but never registers or deploys an app.
-const repo = join(import.meta.dir, "../..");
 let root: string;
 
 const run = (cwd: string, args: string[]) =>
@@ -25,8 +25,7 @@ const run = (cwd: string, args: string[]) =>
   });
 
 beforeAll(() => {
-  mkdirSync(join(repo, ".scratch"), { recursive: true });
-  root = mkdtempSync(join(repo, ".scratch/tmp_rovo_testing_"));
+  root = scratchRoot("testing");
   const tools = join(root, "tools");
   mkdirSync(tools);
   const deps = buildProject("forge-app", "sample", "tester").packageJson
@@ -53,10 +52,6 @@ beforeAll(() => {
   expect(installed.status, installed.stdout + installed.stderr).toBe(0);
 }, 120_000);
 
-afterAll(() => {
-  if (root) rmSync(root, { recursive: true, force: true });
-});
-
 test.each(["empty", "initialized"])(
   "%s Forge scaffold tests and typechecks independently of the handler build",
   (mode) => {
@@ -73,28 +68,19 @@ test.each(["empty", "initialized"])(
         "export const run = () => undefined;\n",
       );
     }
-    execFileSync(
-      "dagger",
-      [
-        "--progress",
-        "plain",
-        "call",
-        "-m",
-        repo,
-        "init",
-        "--directory",
-        app,
-        "--package-name",
-        "sample",
-        "--kind",
-        "forge-app",
-        "--owner",
-        "tester",
-        "export",
-        "--path",
-        app,
-      ],
-      { cwd: repo, encoding: "utf8", timeout: 120_000, stdio: "pipe" },
+    daggerCall(
+      "init",
+      "--directory",
+      app,
+      "--package-name",
+      "sample",
+      "--kind",
+      "forge-app",
+      "--owner",
+      "tester",
+      "export",
+      "--path",
+      app,
     );
     symlinkSync(join(root, "tools/node_modules"), join(app, "node_modules"));
     const pkg = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));

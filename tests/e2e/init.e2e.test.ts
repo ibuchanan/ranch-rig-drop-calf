@@ -1,17 +1,17 @@
 import { expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { daggerCall, repo, scratchRoots } from "../support/e2e.ts";
+
+const scratchRoot = scratchRoots();
 
 // Requires Dagger, but never registers, installs, or deploys a Forge app.
-const repo = join(import.meta.dir, "../..");
 
 /** What `init` must produce for one project kind, beyond what every kind gets. */
 type Expected = {
@@ -102,29 +102,20 @@ function initialize(
   profile: string,
   preset: string | undefined,
 ) {
-  return execFileSync(
-    "dagger",
-    [
-      "--progress",
-      "plain",
-      "call",
-      "-m",
-      repo,
-      operation,
-      "--directory",
-      directory,
-      "--kind",
-      profile,
-      "--owner",
-      "tester",
-      "--package-name",
-      "sample",
-      ...(preset ? ["--preset", preset] : []),
-      "export",
-      "--path",
-      exportTo,
-    ],
-    { cwd: repo, encoding: "utf8", timeout: 120_000, stdio: "pipe" },
+  return daggerCall(
+    operation,
+    "--directory",
+    directory,
+    "--kind",
+    profile,
+    "--owner",
+    "tester",
+    "--package-name",
+    "sample",
+    ...(preset ? ["--preset", preset] : []),
+    "export",
+    "--path",
+    exportTo,
   );
 }
 
@@ -229,20 +220,15 @@ test.each(cases)(
   ({ profile, preset }) => {
     const expected = PROFILES[profile];
     if (!expected) throw new Error(`No expectations for ${profile}`);
-    mkdirSync(join(repo, ".scratch"), { recursive: true });
-    const root = mkdtempSync(join(repo, ".scratch/tmp_rovo_init_"));
+    const root = scratchRoot("init");
     const input = join(root, "empty");
     const output = join(root, "new-project");
-    try {
-      mkdirSync(input);
-      expect(existsSync(output)).toBe(false);
-      initialize("init-changes", input, output, profile, preset);
-      expectProject(output, profile, expected, preset);
-      expect(existsSync(join(input, "package.json"))).toBe(false);
-      expectRerunsRefused(output, profile, preset);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    mkdirSync(input);
+    expect(existsSync(output)).toBe(false);
+    initialize("init-changes", input, output, profile, preset);
+    expectProject(output, profile, expected, preset);
+    expect(existsSync(join(input, "package.json"))).toBe(false);
+    expectRerunsRefused(output, profile, preset);
   },
   180_000,
 );
