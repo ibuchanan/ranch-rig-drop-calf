@@ -1,4 +1,5 @@
 import { type Capability, noOp } from "../core/capability.ts";
+import { readOptionalFile } from "../core/files.ts";
 import type { ProjectBlueprint } from "../core/project.ts";
 import { EVALS_TEMPLATE, templateTree } from "../core/templates.ts";
 
@@ -17,15 +18,13 @@ export function aidev({ guidance }: AidevOptions): Capability {
     project.templates.push(
       templateTree(guidance, async (destination, source) => {
         const text = await source.file("AGENTS.md").contents();
-        const evalsSelected =
-          project.templates.some(
-            (template) => template.path === EVALS_TEMPLATE,
-          ) && (await source.exists("evals.md"));
-        return destination.withNewFile(
-          "AGENTS.md",
-          text +
-            (evalsSelected ? await source.file("evals.md").contents() : ""),
+        const evalsSelected = project.templates.some(
+          (template) => template.path === EVALS_TEMPLATE,
         );
+        const evals = evalsSelected
+          ? await readOptionalFile(source, "evals.md")
+          : undefined;
+        return destination.withNewFile("AGENTS.md", text + (evals ?? ""));
       }),
     );
   };

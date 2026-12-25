@@ -1,7 +1,7 @@
 import { type Directory, dag } from "@dagger.io/dagger";
 import { type Capability, noOp } from "../core/capability.ts";
 import { ConflictError } from "../core/errors.ts";
-import { ensureFile, firstExisting } from "../core/files.ts";
+import { ensureFile, firstExisting, readOptionalFile } from "../core/files.ts";
 import { parseJsonObject, readPackageJson } from "../core/package-json.ts";
 import { templateTree } from "../core/templates.ts";
 import { TOOL_VERSIONS } from "../core/versions.ts";
@@ -57,11 +57,9 @@ async function updateLibraryBuild(directory: Directory): Promise<Directory> {
   if (!pkg) return directory;
   await rejectCompetingConfig(directory, pkg);
   const source = dag.currentModule().source().directory(LIBRARY_BUILD_TEMPLATE);
-  const owner = (await directory.exists(LIBRARY_BUILD_CONFIG))
-    ? directory
-    : source;
   const config = enforceFormats(
-    await owner.file(LIBRARY_BUILD_CONFIG).contents(),
+    (await readOptionalFile(directory, LIBRARY_BUILD_CONFIG)) ??
+      (await source.file(LIBRARY_BUILD_CONFIG).contents()),
   );
   const withConfig = await ensureFile(directory, LIBRARY_BUILD_CONFIG, config);
   let output = withConfig;

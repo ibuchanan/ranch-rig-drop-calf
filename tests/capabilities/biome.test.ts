@@ -199,6 +199,19 @@ test("update seeds missing package sections but never missing config or EditorCo
   }
 });
 
+test("update reports JSONC syntax errors with the JSONC parser's codes", async () => {
+  const { spy } = mockContainer();
+  try {
+    await expect(
+      updateCapabilities(mockDirectory(new Map([["biome.jsonc", "{"]])), [
+        biomeToolchain(),
+      ]),
+    ).rejects.toThrow(new ParseError("biome.jsonc", "CloseBraceExpected"));
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 test.each(["{", "[]", "null"])(
   "update rejects malformed config before invoking migration: %s",
   async (contents) => {

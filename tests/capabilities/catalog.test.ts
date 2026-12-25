@@ -7,6 +7,7 @@ import {
   CATALOG_TEMPLATE,
   COPYRIGHT_DATE,
   catalog,
+  catalogText,
   LICENSE,
   PACKAGE_NAME,
   readCatalog,
@@ -346,5 +347,31 @@ test.each(Object.keys(PROFILES))(
       directory.mockRestore();
       source.mockRestore();
     }
+  },
+);
+
+test.each([
+  [["metadata", "title"], `${CATALOG_FILE}#metadata.title`],
+  [["metadata", "annotations", LICENSE], `${CATALOG_FILE}#${LICENSE}`],
+])(
+  "one catalog check rejects a missing or blank %p for any consumer",
+  (path, label) => {
+    const read = (yaml: string) =>
+      catalogText(parseDocument(yaml), path, "consumer", "set it");
+    for (const yaml of [
+      "metadata: {}",
+      "metadata: {title: '  ', annotations: {forge-ranch/license: ''}}",
+    ])
+      expect(() => read(yaml)).toThrow(
+        new ValidationError({
+          source: "consumer",
+          path: label,
+          discovered: "is not a nonempty string",
+          remedy: "set it",
+        }),
+      );
+    expect(
+      read(`metadata: {title: Kept, annotations: {"${LICENSE}": MIT}}`),
+    ).toBe(path.length === 2 ? "Kept" : "MIT");
   },
 );

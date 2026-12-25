@@ -21,23 +21,15 @@ export async function firstExisting(
   return present.find(Boolean);
 }
 
-/**
- * Write `wanted` at `path` unless it is already there byte for byte (and, when
- * `permissions` is given, already has exactly those). Returns the same
- * directory when nothing needs to change.
- */
+/** Write `wanted` at `path` unless it is already there byte for byte; otherwise return the same directory. */
 export async function ensureFile(
   directory: Directory,
   path: string,
   wanted: string,
-  options?: { permissions?: number },
 ): Promise<Directory> {
-  const stale =
-    (await readOptionalFile(directory, path)) !== wanted ||
-    (options?.permissions !== undefined &&
-      (await (await directory.stat(path))?.permissions()) !==
-        options.permissions);
-  return stale ? directory.withNewFile(path, wanted, options) : directory;
+  return (await readOptionalFile(directory, path)) === wanted
+    ? directory
+    : directory.withNewFile(path, wanted);
 }
 
 /** Copy `path` from `source` into `destination` when `source` has it. */

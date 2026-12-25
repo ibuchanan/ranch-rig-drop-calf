@@ -9,6 +9,7 @@ import {
   COPYRIGHT_DATE,
   catalogCopyrightDate,
   catalogOwnerId,
+  catalogText,
   LICENSE,
   readCatalog,
 } from "./catalog.ts";
@@ -59,14 +60,12 @@ export async function copyOssAssets(
   paths: readonly string[] = OSS_ASSETS,
 ): Promise<Directory> {
   const catalog = await readCatalog(destination, "oss");
-  const name = catalog.getIn(["metadata", "title"]);
-  if (typeof name !== "string" || !name.trim())
-    throw new ValidationError({
-      source: "oss",
-      path: `${CATALOG_FILE}#metadata.title`,
-      discovered: "must be a nonempty string",
-      remedy: "set the catalog title before updating",
-    });
+  const name = catalogText(
+    catalog,
+    ["metadata", "title"],
+    "oss",
+    "set the catalog title before updating",
+  );
   const license = catalog.getIn(["metadata", "annotations", LICENSE]);
   if (license !== OSS_LICENSE)
     throw new ValidationError({

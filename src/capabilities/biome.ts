@@ -1,7 +1,12 @@
 import type { Container, Directory } from "@dagger.io/dagger";
-import ts from "typescript";
+import {
+  type ParseError as JsonError,
+  parse,
+  printParseErrorCode,
+} from "jsonc-parser";
 import type { Capability, Validation } from "../core/capability.ts";
 import { ParseError } from "../core/errors.ts";
+import { ensureFile, firstExisting } from "../core/files.ts";
 import { isPlainObject } from "../core/guards.ts";
 import {
   type PackageManagerOption,
@@ -20,11 +25,8 @@ export const BIOME_SCRIPTS = {
   "lint:fix": "biome lint --write",
 } as const;
 
-async function configPath(directory: Directory): Promise<string | undefined> {
-  for (const path of ["biome.json", "biome.jsonc"])
-    if (await directory.exists(path)) return path;
-  return undefined;
-}
+const configPath = (directory: Directory) =>
+  firstExisting(directory, ["biome.json", "biome.jsonc"]);
 
 function biomeContainer(): Container {
   return npmTools(`@biomejs/biome@${TOOL_VERSIONS.biome}`);
@@ -47,14 +49,14 @@ async function updateBiome(directory: Directory): Promise<Directory> {
   if (!path) return directory;
   const contents = await directory.file(path).contents();
   // migrate does not reject malformed JSONC when no migration rule matches it.
-  const parsed = ts.parseConfigFileTextToJson(path, contents);
-  if (parsed.error)
+  const errors: JsonError[] = [];
+  const parsed = parse(contents, errors, { allowTrailingComma: true });
+  if (errors.length)
     throw new ParseError(
       path,
-      ts.flattenDiagnosticMessageText(parsed.error.messageText, "\n"),
+      errors.map((error) => printParseErrorCode(error.error)).join("; "),
     );
-  if (!isPlainObject(parsed.config))
-    throw new ParseError(path, "expected an object");
+  if (!isPlainObject(parsed)) throw new ParseError(path, "expected an object");
   const migrated = await runBiome(
     biomeContainer()
       .withMountedDirectory(REPOSITORY, directory)
@@ -62,10 +64,11 @@ async function updateBiome(directory: Directory): Promise<Directory> {
     ["migrate", "--write", `--config-path=${path}`],
     "migration",
   );
-  const updated = await migrated.file(`${REPOSITORY}/${path}`).contents();
-  return updated === contents
-    ? directory
-    : directory.withNewFile(path, updated);
+  return ensureFile(
+    directory,
+    path,
+    await migrated.file(`${REPOSITORY}/${path}`).contents(),
+  );
 }
 
 /** Load the root config and its references, without scanning or enforcing source-code quality. */

@@ -1,5 +1,6 @@
 import { dag } from "@dagger.io/dagger";
 import { type Capability, noOp } from "../core/capability.ts";
+import { ensureFile } from "../core/files.ts";
 import { templateTree } from "../core/templates.ts";
 import { TOOL_VERSIONS } from "../core/versions.ts";
 
@@ -50,12 +51,7 @@ export function packageCheck(): Capability {
         .directory(PACKAGE_CHECK_TEMPLATE)
         .file(PACKAGE_CHECK_SCRIPT)
         .contents();
-      if (
-        (await directory.exists(PACKAGE_CHECK_SCRIPT)) &&
-        (await directory.file(PACKAGE_CHECK_SCRIPT).contents()) === script
-      )
-        return directory;
-      return directory.withNewFile(PACKAGE_CHECK_SCRIPT, script);
+      return ensureFile(directory, PACKAGE_CHECK_SCRIPT, script);
     },
     validate: noOp(
       "Package checks require fresh build artifacts and belong to the developer pack:check workflow; standalone validation does not build or inspect stale distributables.",

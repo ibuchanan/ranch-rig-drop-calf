@@ -10,6 +10,7 @@ import {
 } from "jsonc-parser";
 import type { Capability, Validation } from "../core/capability.ts";
 import { ParseError } from "../core/errors.ts";
+import { ensureFile, readOptionalFile } from "../core/files.ts";
 import { isPlainObject } from "../core/guards.ts";
 import { readPackageJson } from "../core/package-json.ts";
 import {
@@ -222,17 +223,18 @@ async function updateTypeScript(
   const tsdown = Object.hasOwn(dependencies, "tsdown");
   for (const path of applicableConfigs(tsdown)) {
     const baseline = await source.file(path).contents();
-    const exists = await directory.exists(path);
-    const contents = exists ? await directory.file(path).contents() : baseline;
-    const updated = reconcileTypeScriptConfig(
+    const contents = (await readOptionalFile(directory, path)) ?? baseline;
+    result = await ensureFile(
+      result,
       path,
-      contents,
-      baseline,
-      dependencies,
-      runtime,
+      reconcileTypeScriptConfig(
+        path,
+        contents,
+        baseline,
+        dependencies,
+        runtime,
+      ),
     );
-    if (!exists || updated !== contents)
-      result = result.withNewFile(path, updated);
   }
   return result;
 }

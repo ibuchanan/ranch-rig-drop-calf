@@ -28,22 +28,38 @@ export async function readCatalog(directory: Directory, consumer: string) {
   return catalogDocument(await directory.file(CATALOG_FILE).contents());
 }
 
+/** A catalog field consumers require as a nonempty string; annotations are labelled by key. */
+export function catalogText(
+  catalog: ReturnType<typeof catalogDocument>,
+  path: readonly string[],
+  consumer: string,
+  remedy: string,
+  wanted?: string,
+): string {
+  const value = catalog.getIn(path);
+  if (typeof value === "string" && value.trim()) return value;
+  const field = path[1] === "annotations" ? path[2] : path.join(".");
+  throw new ValidationError({
+    source: consumer,
+    path: `${CATALOG_FILE}#${field}`,
+    discovered: "is not a nonempty string",
+    wanted,
+    remedy,
+  });
+}
+
 /** Consumers require a nonempty license annotation before mutating owned outputs. */
 export async function readCatalogLicense(
   directory: Directory,
   consumer: string,
 ): Promise<string> {
-  const catalog = await readCatalog(directory, consumer);
-  const license = catalog.getIn(["metadata", "annotations", LICENSE]);
-  if (typeof license !== "string" || !license.trim())
-    throw new ValidationError({
-      source: consumer,
-      path: `${CATALOG_FILE}#${LICENSE}`,
-      discovered: "is not a nonempty string",
-      wanted: "a license annotation",
-      remedy: "set the license annotation before updating",
-    });
-  return license;
+  return catalogText(
+    await readCatalog(directory, consumer),
+    ["metadata", "annotations", LICENSE],
+    consumer,
+    "set the license annotation before updating",
+    "a license annotation",
+  );
 }
 
 export function catalogCopyrightDate(date: unknown): string {

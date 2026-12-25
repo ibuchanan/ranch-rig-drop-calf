@@ -5,6 +5,7 @@ import {
   ParseError,
   PrerequisiteError,
 } from "../core/errors.ts";
+import { ensureFile, readOptionalFile } from "../core/files.ts";
 
 // gitignore.io redirects here; use the canonical host when refreshing the pin.
 export const GITIGNORE_ENDPOINT =
@@ -327,13 +328,12 @@ export async function copyGitignoreAssets(
   const additionalIgnores = await additionalSource.contents();
   // Reject an explicit unsupported selection even if no upstream block is present.
   if (sets) buildTopicBlock(template, sets);
-  const contents = (await destination.exists(".gitignore"))
-    ? await destination.file(".gitignore").contents()
-    : "";
-  const wanted = seedGitignore(contents, template, additionalIgnores, sets);
-  return wanted === contents
-    ? destination
-    : destination.withNewFile(".gitignore", wanted);
+  const contents = (await readOptionalFile(destination, ".gitignore")) ?? "";
+  return ensureFile(
+    destination,
+    ".gitignore",
+    seedGitignore(contents, template, additionalIgnores, sets),
+  );
 }
 
 export function gitignore(): Capability {
@@ -364,8 +364,8 @@ export function gitignore(): Capability {
       });
     },
     async update(directory) {
-      if (!(await directory.exists(".gitignore"))) return directory;
-      const contents = await directory.file(".gitignore").contents();
+      const contents = await readOptionalFile(directory, ".gitignore");
+      if (contents === undefined) return directory;
       const moduleSource = dag.currentModule().source();
       const template = await readPinnedTemplate(
         moduleSource.file(PINNED_GITIGNORE),
@@ -373,10 +373,11 @@ export function gitignore(): Capability {
       const additionalIgnores = await moduleSource
         .file(`${GITIGNORE_TEMPLATE}/.gitignore`)
         .contents();
-      const wanted = updateGitignore(contents, template, additionalIgnores);
-      return wanted === contents
-        ? directory
-        : directory.withNewFile(".gitignore", wanted);
+      return ensureFile(
+        directory,
+        ".gitignore",
+        updateGitignore(contents, template, additionalIgnores),
+      );
     },
     validate: noOp(
       "Git treats ineffective ignore patterns as nonmatching; checking which paths are ignored would enforce policy, not tool acceptance.",

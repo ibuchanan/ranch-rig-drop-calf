@@ -11,6 +11,7 @@ import {
   type Scalar,
 } from "yaml";
 import { ConflictError, ParseError } from "../core/errors.ts";
+import { ensureFile, readOptionalFile } from "../core/files.ts";
 import { PACKAGE_JSON, stripScaffold } from "../core/package-json.ts";
 
 /**
@@ -137,9 +138,7 @@ export function planScaffoldTypeScript(
 export async function adoptScaffoldTypeScript(
   directory: Directory,
 ): Promise<Directory> {
-  const manifest = (await directory.exists("manifest.yml"))
-    ? await directory.file("manifest.yml").contents()
-    : undefined;
+  const manifest = await readOptionalFile(directory, MANIFEST);
   const plan = planScaffoldTypeScript(
     await directory.glob("src/**/*"),
     manifest,
@@ -147,9 +146,9 @@ export async function adoptScaffoldTypeScript(
   let result = directory;
   for (const { from, to } of plan.renames)
     result = result.withFile(to, directory.file(from)).withoutFile(from);
-  if (plan.manifest !== undefined && plan.manifest !== manifest)
-    result = result.withNewFile("manifest.yml", plan.manifest);
-  return result;
+  return plan.manifest === undefined
+    ? result
+    : ensureFile(result, MANIFEST, plan.manifest);
 }
 
 // Files supplied by forge create that Drop Calf replaces or regenerates.
@@ -167,11 +166,8 @@ export async function applyPreclean(directory: Directory): Promise<Directory> {
   for (const path of UNWANTED) {
     if (await result.exists(path)) result = result.withoutFile(path);
   }
-  if (await result.exists(PACKAGE_JSON)) {
-    const contents = await result.file(PACKAGE_JSON).contents();
-    const cleaned = stripScaffold(contents);
-    if (cleaned !== contents)
-      result = result.withNewFile(PACKAGE_JSON, cleaned);
-  }
-  return result;
+  const contents = await readOptionalFile(result, PACKAGE_JSON);
+  return contents === undefined
+    ? result
+    : ensureFile(result, PACKAGE_JSON, stripScaffold(contents));
 }

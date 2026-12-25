@@ -7,6 +7,7 @@ import { editPackageJson, readPackageJson } from "../core/package-json.ts";
 import {
   CATALOG_FILE,
   catalogOwnerId,
+  catalogText,
   PACKAGE_NAME,
   readCatalog,
 } from "./catalog.ts";
@@ -15,15 +16,13 @@ import {
 async function updatePackageMetadata(directory: Directory): Promise<Directory> {
   if (!(await readPackageJson(directory))) return directory;
   const catalog = await readCatalog(directory, "package-metadata");
-  const name = catalog.getIn(["metadata", "annotations", PACKAGE_NAME]);
-  if (typeof name !== "string" || !name.trim())
-    throw new ValidationError({
-      source: "package-metadata",
-      path: `${CATALOG_FILE}#${PACKAGE_NAME}`,
-      discovered: "is not a nonempty string",
-      wanted: "a package name annotation",
-      remedy: "set the annotation before updating",
-    });
+  const name = catalogText(
+    catalog,
+    ["metadata", "annotations", PACKAGE_NAME],
+    "package-metadata",
+    "set the annotation before updating",
+    "a package name annotation",
+  );
   const description = catalog.getIn(["metadata", "description"]);
   if (description !== undefined && typeof description !== "string")
     throw new ValidationError({

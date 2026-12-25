@@ -2,6 +2,7 @@ import type { Directory } from "@dagger.io/dagger";
 import semver from "semver";
 import sortPackageJson from "sort-package-json";
 import { ConflictError, ParseError } from "./errors.ts";
+import { readOptionalFile } from "./files.ts";
 import { isPlainObject } from "./guards.ts";
 
 /**
@@ -82,11 +83,10 @@ function render(pkg: Package): string {
 export async function readPackageJson(
   directory: Directory,
 ): Promise<Package | undefined> {
-  if (!(await directory.exists(PACKAGE_JSON))) return undefined;
-  return parseJsonObject(
-    PACKAGE_JSON,
-    await directory.file(PACKAGE_JSON).contents(),
-  );
+  const contents = await readOptionalFile(directory, PACKAGE_JSON);
+  return contents === undefined
+    ? undefined
+    : parseJsonObject(PACKAGE_JSON, contents);
 }
 
 /**

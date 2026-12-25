@@ -14,6 +14,7 @@ import {
   type ValidationContext,
 } from "../core/capability.ts";
 import { ParseError, PrerequisiteError } from "../core/errors.ts";
+import { ensureFile } from "../core/files.ts";
 import { bunTools, REPOSITORY, runTool, TOOLS } from "../core/tool-run.ts";
 import { TOOL_VERSIONS } from "../core/versions.ts";
 
@@ -96,11 +97,14 @@ async function updateForgeManifest(directory: Directory): Promise<Directory> {
   const runtime = forgeRuntimeFromNvmrc(
     await directory.file(".nvmrc").contents(),
   );
-  const contents = await directory.file("manifest.yml").contents();
-  const reconciled = reconcileForgeRuntime(contents, runtime);
-  return reconciled === contents
-    ? directory
-    : directory.withNewFile("manifest.yml", reconciled);
+  return ensureFile(
+    directory,
+    "manifest.yml",
+    reconcileForgeRuntime(
+      await directory.file("manifest.yml").contents(),
+      runtime,
+    ),
+  );
 }
 
 /** Run the consuming tool as-is, not --fix or a comparison with the Node baseline. */
