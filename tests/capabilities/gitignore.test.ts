@@ -32,13 +32,13 @@ import {
   mockModuleSource,
   pinnedGitignore,
 } from "../support/module-source.ts";
-import { gitignoreTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const pin = pinnedGitignore();
 
 /** Read the authored template's additional ignores for tests. */
 const additionalIgnores = () => {
-  const templates = gitignoreTemplates();
+  const templates = templateFiles("gitignore");
   const contents = templates.get(".gitignore");
   if (!contents) throw new Error("Missing .gitignore in gitignore template");
   return contents;

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scratchRoots, validation } from "../support/e2e.ts";
-import { promptfooTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const scratchRoot = scratchRoots();
 const report = (directory: string) =>
@@ -13,7 +13,7 @@ test("Dagger evals checks native config acceptance without model calls or suite 
   const configPath = join(root, "promptfooconfig.yaml");
   const ownerConfig =
     "prompts: ['owner prompt']\nproviders: ['echo']\ntests:\n  - vars: {}\n    assert:\n      - type: javascript\n        value: \"throw new Error('assertions must not run')\"\n";
-  const seed = promptfooTemplates();
+  const seed = templateFiles("promptfoo");
   for (const [path, contents] of seed) {
     const target = join(root, path);
     mkdirSync(join(target, ".."), { recursive: true });

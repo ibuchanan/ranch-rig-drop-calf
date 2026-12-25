@@ -21,11 +21,11 @@ import {
   verb,
 } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { catalogTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const kinds = ["library", "forge-app", "tool", "agent-skill"];
 const catalog = () =>
-  renderCatalog(catalogTemplates().get(CATALOG_FILE) ?? "", {
+  renderCatalog(templateFiles("catalog").get(CATALOG_FILE) ?? "", {
     name: "@scope/sample",
     description: "Catalog description",
     owner: "tester",
@@ -167,7 +167,7 @@ test("init derives identity from edited catalog template bytes rather than input
   const directory = spyOn(dag, "directory").mockImplementation(() =>
     mockDirectory(),
   );
-  const template = catalogTemplates().get(CATALOG_FILE) ?? "";
+  const template = templateFiles("catalog").get(CATALOG_FILE) ?? "";
   const edited = template
     .replace('"[Package name]"', '"@template/package"')
     .replace('"[Description]"', '"Template description"')

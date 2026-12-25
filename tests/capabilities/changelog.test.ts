@@ -7,18 +7,18 @@ import {
   changelogToolchain,
 } from "../../src/capabilities/changelog.ts";
 import { buildProject } from "../../src/composition/profiles.ts";
-import { ValidationError } from "../../src/core/errors.ts";
 import {
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
+import { ValidationError } from "../../src/core/errors.ts";
 import { createBlueprint } from "../../src/core/project.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
 import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { changelogTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 /** Map each command to what the container writes back. */
 const containerFor = (outputs: Record<string, string>) =>
@@ -49,7 +49,7 @@ test("changelog kinds install a pinned tool and script without authoring a polic
 });
 
 test("the release tree ships the policy file the changelog command reads", () => {
-  const templates = changelogTemplates();
+  const templates = templateFiles("changelog");
   expect(CHANGELOG_TEMPLATE).toBe("templates/changelog");
   expect(CHANGELOG_COMMAND).toContain(CHANGELOG_CONFIG);
   expect(templates.has(CHANGELOG_CONFIG)).toBe(true);
@@ -143,7 +143,7 @@ test.each(["library", "forge-app", "tool"])(
         "tester",
         "sample",
       );
-      for (const [path, text] of changelogTemplates())
+      for (const [path, text] of templateFiles("changelog"))
         expect(await initialized.file(path).contents()).toBe(text);
       expect(await module.update(initialized, kind)).toBe(initialized);
       const pkg = JSON.parse(await initialized.file("package.json").contents());

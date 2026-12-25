@@ -19,7 +19,7 @@ import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
 import { verb } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { secretsTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 test("only the project name is derived, and only in the config", () => {
   expect(
@@ -44,12 +44,12 @@ test("the secrets tree seeds only the owner config", async () => {
   } as unknown as Directory;
   const source = {
     file: (path: string) => ({
-      contents: async () => secretsTemplates().get(path) ?? "",
+      contents: async () => templateFiles("secretspec").get(path) ?? "",
     }),
   } as unknown as Directory;
   await copySecretsAssets(destination, source, "sample-app");
   expect(written).toEqual([...SECRETS_ASSETS]);
-  expect([...secretsTemplates().keys()]).toEqual(["secretspec.toml"]);
+  expect([...templateFiles("secretspec").keys()]).toEqual(["secretspec.toml"]);
 });
 
 test.each(["forge:deploy", "forge:install", "forge:upgrade"])(
@@ -103,7 +103,7 @@ test("Forge app scripts keep the forge:* names and delegate to Fence Rider", () 
 });
 
 function secretTemplate(): string {
-  const contents = secretsTemplates().get("secretspec.toml");
+  const contents = templateFiles("secretspec").get("secretspec.toml");
   if (contents === undefined) throw new Error("Missing secretspec template");
   return transformSecretsTemplate("secretspec.toml", contents, "sample");
 }
@@ -323,7 +323,7 @@ test("TOML project-name substitution escapes quotes and newlines", async () => {
   const name = 'name"with\\slashes\nand newline';
   const contents = transformSecretsTemplate(
     "secretspec.toml",
-    secretsTemplates().get("secretspec.toml") ?? "",
+    templateFiles("secretspec").get("secretspec.toml") ?? "",
     name,
   );
   const validate = verb(forgeSecrets(), "validate");

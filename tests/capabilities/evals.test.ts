@@ -16,7 +16,7 @@ import { DropCalf } from "../../src/index.ts";
 import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { promptfooTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 type RovoManifest = {
   modules: { "rovo:agent": { prompt: string }[] };
@@ -41,7 +41,7 @@ function promptPathOf(manifest: RovoManifest): string | undefined {
 }
 
 test("evals documents a Rovo resource that resolves to the prompt used by every case", () => {
-  const files = promptfooTemplates();
+  const files = templateFiles("promptfoo");
   const manifest = yamlSnippet<RovoManifest>(
     files.get("docs/how-to/evaluate-rovo-agent.md"),
   );
@@ -60,7 +60,7 @@ test("evals documents a Rovo resource that resolves to the prompt used by every 
 });
 
 test("evals config wires its prompt variable, test file and fixtures without a Rovo agent", () => {
-  const files = promptfooTemplates();
+  const files = templateFiles("promptfoo");
   const config = YAML.parse(files.get("promptfooconfig.yaml") ?? "") as {
     prompts: { raw: string }[];
     providers: string[];
@@ -103,7 +103,7 @@ test("Forge evals selection and all preset declare the same seed tree without au
   expect(selected.templates.map((template) => template.path)).toContain(
     EVALS_TEMPLATE,
   );
-  for (const path of promptfooTemplates().keys())
+  for (const path of templateFiles("promptfoo").keys())
     expect(selected.files.has(path)).toBe(false);
   expect(selected.files.has("manifest.yml")).toBe(false);
 
@@ -152,7 +152,7 @@ test("init seeds every Promptfoo byte only when evals is selected", async () => 
         [...withoutFunctions],
         preset,
       );
-      for (const [path, content] of promptfooTemplates()) {
+      for (const [path, content] of templateFiles("promptfoo")) {
         if (enabled) expect(await result.file(path).contents()).toBe(content);
         else expect(await result.exists(path)).toBe(false);
       }
@@ -180,7 +180,10 @@ test("evals init seeds the selected tooling and declares the owner-content tree"
 
 test("evals update owns only the tool and scripts, preserving every edited seed and unrelated field", async () => {
   const files = new Map(
-    [...promptfooTemplates()].map(([path]) => [path, `owner edited ${path}\n`]),
+    [...templateFiles("promptfoo")].map(([path]) => [
+      path,
+      `owner edited ${path}\n`,
+    ]),
   );
   files.set(
     "package.json",
@@ -234,7 +237,7 @@ test("top-level update requires explicit evals selection, preserves edits and de
     pkg.scripts.view = "owner view";
     pkg.devDependencies.promptfoo = "owner version";
     let edited = initialized.withNewFile("package.json", JSON.stringify(pkg));
-    for (const path of promptfooTemplates().keys())
+    for (const path of templateFiles("promptfoo").keys())
       edited = edited.withNewFile(path, `owner edited ${path}`);
     const absent = "test/data/page-2.md";
     edited = edited.withoutFile(absent);
@@ -276,7 +279,7 @@ test("top-level update requires explicit evals selection, preserves edits and de
       );
       // Non-semver owner value "owner version" is always preserved per FRESHNESS
       expect(result.devDependencies.promptfoo).toBe("owner version");
-      for (const path of promptfooTemplates().keys()) {
+      for (const path of templateFiles("promptfoo").keys()) {
         if (path === absent) expect(await output.exists(path)).toBe(false);
         else
           expect(await output.file(path).contents()).toBe(
@@ -302,7 +305,7 @@ test("top-level update requires explicit evals selection, preserves edits and de
 
 test("evals validation uses native tool acceptance, not owner package policy or model evaluation", async () => {
   const input = mockDirectory(
-    new Map([...promptfooTemplates(), ["package.json", "not consumed"]]),
+    new Map([...templateFiles("promptfoo"), ["package.json", "not consumed"]]),
   );
   const before = [...input.files];
   const { commands, environment, newFiles, mounts, mounted, spy } =

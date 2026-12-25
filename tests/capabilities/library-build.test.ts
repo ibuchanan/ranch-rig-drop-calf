@@ -10,18 +10,18 @@ import {
   buildProject,
   resolveProfile,
 } from "../../src/composition/profiles.ts";
-import { ConflictError } from "../../src/core/errors.ts";
 import {
   updateCapabilities,
   validateCapabilities,
 } from "../../src/core/capability.ts";
+import { ConflictError } from "../../src/core/errors.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
 import { runUpdate } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { libraryBuildTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
-const templates = libraryBuildTemplates();
+const templates = templateFiles("library-build");
 
 test("init seeds reference-style conditional exports, config and shared pipeline", async () => {
   const source = mockModuleSource();

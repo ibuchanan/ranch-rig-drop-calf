@@ -22,7 +22,7 @@ import { runInit, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { gitHooksTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 test.each([false, true])(
   "init and update enforce only the selected pin and hook dispatch scripts (buildOnPrepare=%s)",
@@ -257,7 +257,7 @@ test.each([
   },
 );
 
-const hooks = () => gitHooksTemplates();
+const hooks = () => templateFiles("git-hooks");
 const config = () => hooks().get("lefthook.yml") ?? "";
 
 test.each(["library", "forge-app", "tool", "agent-skill"])(

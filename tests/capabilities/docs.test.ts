@@ -18,10 +18,7 @@ import { runInit, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import {
-  docsTemplates,
-  forgeDocsTemplates,
-} from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 test("docs template paths do not overlap other generated files", () => {
   for (const kind of ["library", "forge-app", "tool", "agent-skill"]) {
@@ -29,7 +26,7 @@ test("docs template paths do not overlap other generated files", () => {
       "package.json",
       ...buildProject(kind, "sample", "tester", "", [], [], "all").files.keys(),
     ]);
-    for (const path of docsTemplates().keys())
+    for (const path of templateFiles("docs").keys())
       expect(generated.has(path)).toBe(false);
   }
 });
@@ -37,7 +34,7 @@ test("docs template paths do not overlap other generated files", () => {
 test("the docs tree carries a config for each tool lint:docs runs", () => {
   // Matched by shape, not by name or content: the configs are template
   // territory. What is load-bearing is that both tools find one here.
-  const paths = [...docsTemplates().keys()];
+  const paths = [...templateFiles("docs").keys()];
   expect(paths.some((path) => /^\.cspell\.jsonc?$/.test(path))).toBe(true);
   expect(paths.some((path) => /^\.markdownlint-cli2\.jsonc?$/.test(path))).toBe(
     true,
@@ -179,8 +176,8 @@ const guideFor = (kind: string, text: string) =>
 test.each(DOC_KINDS)("%s composed init seeds every docs template", (kind) =>
   withInitialized(kind, async ({ initialized }) => {
     const templates = new Map([
-      ...docsTemplates(),
-      ...(kind === "forge-app" ? forgeDocsTemplates() : []),
+      ...templateFiles("docs"),
+      ...(kind === "forge-app" ? templateFiles("docs-forge") : []),
     ]);
     for (const [path, text] of templates) {
       const actual = await initialized.file(path).contents();
@@ -224,10 +221,10 @@ test.each(DOC_KINDS)(
       pkg.devDependencies.cspell = "0.0.1";
       pkg.devDependencies["markdownlint-cli2"] = "0.0.1";
       let edited = initialized.withNewFile("package.json", JSON.stringify(pkg));
-      for (const path of docsTemplates().keys())
+      for (const path of templateFiles("docs").keys())
         edited = edited.withNewFile(path, `owner bytes: ${path}\r\n`);
       const output = await module.update(edited, kind);
-      for (const path of docsTemplates().keys())
+      for (const path of templateFiles("docs").keys())
         expect(await output.file(path).contents()).toBe(
           `owner bytes: ${path}\r\n`,
         );
@@ -246,7 +243,7 @@ test.each(DOC_KINDS)(
   (kind) =>
     withInitialized(kind, async ({ module, initialized }) => {
       let deleted = initialized;
-      for (const path of docsTemplates().keys())
+      for (const path of templateFiles("docs").keys())
         deleted = deleted.withoutFile(path);
       expect(await module.update(deleted, kind)).toBe(deleted);
     }),
@@ -282,7 +279,7 @@ test("Forge eval selection includes prompts only when selected", async () => {
 test("validation uses selected tools and content-free commands with a read-only repository", async () => {
   const input = mockDirectory(
     new Map([
-      ...docsTemplates(),
+      ...templateFiles("docs"),
       ["README.md", "bad spelling and Markdown"],
       ["package.json", "invalid package"],
     ]),
@@ -362,7 +359,7 @@ test("validation skips an absent pair and fails a partial pair before installing
 });
 
 test("validation reports tool diagnostics without changing config", async () => {
-  const input = mockDirectory(docsTemplates());
+  const input = mockDirectory(templateFiles("docs"));
   const failure = Object.assign(new Error("exec failed"), {
     stdout: "configuration load",
     stderr: "Unable to parse JSONC content",

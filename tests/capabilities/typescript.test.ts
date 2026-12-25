@@ -18,15 +18,11 @@ import { runInit, runUpdate, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import {
-  typescriptBunTemplates,
-  typescriptTemplates,
-  vitestTemplates,
-} from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const parsed = (contents: string) =>
   ts.parseConfigFileTextToJson("config.json", contents).config;
-const configs = typescriptTemplates();
+const configs = templateFiles("typescript");
 const baseline = (path: string) => configs.get(path) ?? "";
 
 for (const dependencies of [
@@ -151,7 +147,7 @@ test("every TypeScript output has exactly one init contributor per profile", () 
           tree === TYPESCRIPT_TEMPLATE || tree === TYPESCRIPT_BUN_TEMPLATE
             ? [...configs.keys()]
             : tree === "templates/vitest"
-              ? [...vitestTemplates().keys()]
+              ? [...templateFiles("vitest").keys()]
               : [],
         ),
       ];
@@ -168,7 +164,7 @@ test("every TypeScript output has exactly one init contributor per profile", () 
 });
 
 test("the Bun base carries no Forge bundler or Node assumptions", () => {
-  const bun = typescriptBunTemplates().get("tsconfig.json") ?? "";
+  const bun = templateFiles("typescript-bun").get("tsconfig.json") ?? "";
   expect(bun).not.toMatch(/Forge|\.nvmrc|"jsx"|sourceMap|"node"/);
   expect(parsed(bun).compilerOptions).toMatchObject({
     noEmit: true,

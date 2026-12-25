@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from "bun:test";
-import { type Directory, dag } from "@dagger.io/dagger";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { type Directory, dag } from "@dagger.io/dagger";
 import { release } from "../../src/capabilities/release.ts";
 import {
   buildProject,

@@ -14,7 +14,7 @@ import {
 } from "../../src/capabilities/typescript.ts";
 import { buildProject } from "../../src/composition/profiles.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
-import { typescriptTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 function config(text: string | undefined) {
   const result = ts.parseConfigFileTextToJson("tsconfig.json", text ?? "");
@@ -32,7 +32,7 @@ function seededConfigs() {
     expect(
       buildProject(kind, "sample", "tester").files.has("tsconfig.json"),
     ).toBe(false);
-  return typescriptTemplates();
+  return templateFiles("typescript");
 }
 
 test("every kind seeds the TypeScript configs its scripts invoke", () => {
@@ -115,7 +115,7 @@ function writeSampleProject(
     (path) => path !== "tsconfig.declarations.json" || kind === "library",
   );
   for (const path of configs) {
-    const seed = typescriptTemplates().get(path) ?? "";
+    const seed = templateFiles("typescript").get(path) ?? "";
     writeFileSync(
       join(folder, path),
       reconcileTypeScriptConfig(

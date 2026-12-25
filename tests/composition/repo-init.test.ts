@@ -15,13 +15,7 @@ import { DropCalf } from "../../src/index.ts";
 import { runInit } from "../support/capability-fixtures.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import {
-  biomeTemplates,
-  changelogTemplates,
-  libraryBuildTemplates,
-  typescriptTemplates,
-  vitestTemplates,
-} from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 let moduleSource: ReturnType<typeof mockModuleSource>;
 beforeEach(() => {
@@ -56,12 +50,12 @@ test.each(["library", "forge-app", "tool", "agent-skill"])(
           preset,
         );
         expect(await result.file("biome.jsonc").contents()).toBe(
-          biomeTemplates().get("biome.jsonc") ?? "",
+          templateFiles("biome").get("biome.jsonc") ?? "",
         );
         expect(await result.exists("biome.json")).toBe(false);
         if (kind === "forge-app")
           expect(await result.file("vitest.config.ts").contents()).toBe(
-            vitestTemplates().get("vitest.config.ts") ?? "",
+            templateFiles("vitest").get("vitest.config.ts") ?? "",
           );
         else expect(await result.exists("vitest.config.ts")).toBe(false);
         const check = JSON.parse(
@@ -75,7 +69,7 @@ test.each(["library", "forge-app", "tool", "agent-skill"])(
           ...(kind === "forge-app" ? ["vitest.config.ts"] : []),
         ]);
         expect(await result.file(".editorconfig").contents()).toBe(
-          biomeTemplates().get(".editorconfig") ?? "",
+          templateFiles("biome").get(".editorconfig") ?? "",
         );
       }
       expect(exec).not.toHaveBeenCalled();
@@ -126,7 +120,7 @@ test("generated kinds install pinned Biome and check scripts", () => {
 test("the pinned Biome template schema matches the version registry", () => {
   const parsed = ts.parseConfigFileTextToJson(
     "biome.jsonc",
-    biomeTemplates().get("biome.jsonc") ?? "",
+    templateFiles("biome").get("biome.jsonc") ?? "",
   );
   expect(parsed.error).toBeUndefined();
   expect(parsed.config.$schema).toBe(
@@ -339,12 +333,12 @@ describe("profiles", () => {
           ...project.files.keys(),
           ...OSS_ASSETS,
           "biome.jsonc",
-          ...(kind === "library" ? libraryBuildTemplates().keys() : []),
-          ...[...typescriptTemplates().keys()].filter(
+          ...(kind === "library" ? templateFiles("library-build").keys() : []),
+          ...[...templateFiles("typescript").keys()].filter(
             (path) =>
               path !== "tsconfig.declarations.json" || kind === "library",
           ),
-          ...changelogTemplates().keys(),
+          ...templateFiles("changelog").keys(),
           ...(kind === "forge-app"
             ? ["vitest.config.ts", ...SECRETS_ASSETS]
             : []),

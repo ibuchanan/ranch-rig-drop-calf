@@ -27,9 +27,9 @@ import {
 import { DropCalf } from "../../src/index.ts";
 import { verb } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { catalogTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
-const template = catalogTemplates().get(CATALOG_FILE) ?? "";
+const template = templateFiles("catalog").get(CATALOG_FILE) ?? "";
 const seeded = (overrides = {}) =>
   renderCatalog(template, {
     name: "example",

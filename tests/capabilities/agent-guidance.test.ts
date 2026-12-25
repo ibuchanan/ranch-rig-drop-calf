@@ -18,7 +18,7 @@ import { seedTemplates } from "../../src/core/templates.ts";
 import { DropCalf } from "../../src/index.ts";
 import { capabilityOf, runInit } from "../support/capability-fixtures.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { aidevTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const kinds: ProjectKind[] = ["library", "forge-app", "tool", "agent-skill"];
 
@@ -102,11 +102,11 @@ test.each(GUIDANCE_CASES)(
       // Evals guidance is appended only for a Forge app that selected evals.
       const evals =
         kind === "forge-app" && preset === "all"
-          ? aidevTemplates().get("evals.md")
+          ? templateFiles("aidev/forge-app").get("evals.md")
           : "";
       const guidance = await initialized.file("AGENTS.md").contents();
       expect(guidance).toBe(
-        (aidevTemplates(kind).get("AGENTS.md") ?? "") + evals,
+        (templateFiles(`aidev/${kind}`).get("AGENTS.md") ?? "") + evals,
       );
       const manager =
         kind === "library" || kind === "forge-app" ? "npm" : "Bun";
@@ -328,7 +328,7 @@ test("a promptfoo dependency alone does not select eval guidance", async () => {
       project.templates,
     );
     expect(await seeded.file("AGENTS.md").contents()).toBe(
-      aidevTemplates("forge-app").get("AGENTS.md") ?? "",
+      templateFiles("aidev/forge-app").get("AGENTS.md") ?? "",
     );
   } finally {
     source.mockRestore();
@@ -339,7 +339,7 @@ test.each([undefined, "all"])(
   "authored guidance stays inside the docs line length with preset %s",
   (preset) => {
     // `lint:docs` globs `**/*.md`, including this seed, and enforces MD013.
-    const templates = aidevTemplates("forge-app");
+    const templates = templateFiles("aidev/forge-app");
     const guidance =
       (templates.get("AGENTS.md") ?? "") +
       (preset === "all" ? templates.get("evals.md") : "");
@@ -365,7 +365,7 @@ test.each(kinds)("excluding aidev prevents %s guidance generation", (kind) => {
 });
 
 test("library guidance names compatibility constraints without app assumptions", () => {
-  const guidance = aidevTemplates("library").get("AGENTS.md") ?? "";
+  const guidance = templateFiles("aidev/library").get("AGENTS.md") ?? "";
   expect(guidance).toContain("Node.js 22");
   expect(guidance).toContain("ESM and CommonJS");
   expect(guidance).toContain("TypeScript declarations");

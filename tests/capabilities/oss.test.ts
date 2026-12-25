@@ -39,37 +39,24 @@ import {
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
 import { DropCalf } from "../../src/index.ts";
 import { capabilityOf, runUpdate } from "../support/capability-fixtures.ts";
-import { mockDirectory } from "../support/module-source.ts";
-import { mockOssSource, ossTemplates } from "../support/oss-source.ts";
-import {
-  biomeTemplates,
-  catalogTemplates,
-  changelogTemplates,
-  docsTemplates,
-  fallowTemplates,
-  forgeDocsTemplates,
-  gitHooksTemplates,
-  libraryBuildTemplates,
-  nodeTemplates,
-  packageCheckTemplates,
-  promptfooTemplates,
-  releaseTemplates,
-  skillStarterTemplates,
-  typescriptBunTemplates,
-  typescriptTemplates,
-  vitestTemplates,
-} from "../support/templates-source.ts";
+import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const root = join(import.meta.dir, "../..");
 const vendor = join(root, PINNED_OSS);
 
 const catalog = () =>
-  renderCatalog(catalogTemplates().get(CATALOG_FILE) ?? "", {
+  renderCatalog(templateFiles("catalog").get(CATALOG_FILE) ?? "", {
     name: "Original title",
     owner: "tester",
     type: "tool",
     copyrightDate: "2020-2024",
   });
+const ossTemplates = () =>
+  new Map<string, string>(
+    OSS_ASSETS.map((path) => [path, readFileSync(join(vendor, path), "utf8")]),
+  );
+const mockOssSource = () => mockModuleSource(ossTemplates());
 const assets = () => mockDirectory(ossTemplates());
 const template = (path: string) => ossTemplates().get(path) ?? "";
 const input = () =>
@@ -159,7 +146,7 @@ type KindExpectations = {
 };
 
 const whenPresetAll = (preset: string | undefined) =>
-  preset === "all" ? [promptfooTemplates()] : [];
+  preset === "all" ? [templateFiles("promptfoo")] : [];
 
 const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
   library: {
@@ -168,12 +155,12 @@ const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
       ...BUN_TEST_SCRIPTS,
       clean: "rm -rf node_modules package-lock.json dist",
     },
-    typescript: typescriptTemplates,
+    typescript: () => templateFiles("typescript"),
     templates: () => [
-      libraryBuildTemplates(),
-      nodeTemplates(),
-      packageCheckTemplates(),
-      fallowTemplates(),
+      templateFiles("library-build"),
+      templateFiles("node"),
+      templateFiles("package-check"),
+      templateFiles("fallow"),
     ],
     extraFiles: ["AGENTS.md"],
     readFromOutput: ["tsconfig.declarations.json"],
@@ -193,11 +180,11 @@ const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
       "fence-rider": TOOL_VERSIONS.fenceRider,
     },
     scripts: { ...PRELINT_SCRIPTS, clean: "rm -rf dist" },
-    typescript: typescriptTemplates,
+    typescript: () => templateFiles("typescript"),
     templates: (preset) => [
-      vitestTemplates(),
-      forgeDocsTemplates(),
-      nodeTemplates(),
+      templateFiles("vitest"),
+      templateFiles("docs-forge"),
+      templateFiles("node"),
       ...whenPresetAll(preset),
     ],
     extraFiles: ["AGENTS.md", ...SECRETS_ASSETS],
@@ -209,8 +196,8 @@ const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
   tool: {
     runner: BUN_RUNNER,
     scripts: { ...BUN_TEST_SCRIPTS, clean: "rm -rf dist" },
-    typescript: typescriptBunTemplates,
-    templates: () => [fallowTemplates()],
+    typescript: () => templateFiles("typescript-bun"),
+    templates: () => [templateFiles("fallow")],
     extraFiles: ["AGENTS.md", "bunfig.toml"],
     readFromOutput: [],
     fileModes: {},
@@ -220,8 +207,11 @@ const KIND_EXPECTATIONS: Record<string, KindExpectations> = {
   "agent-skill": {
     runner: BUN_RUNNER,
     scripts: { ...BUN_TEST_SCRIPTS, clean: "rm -rf dist" },
-    typescript: typescriptBunTemplates,
-    templates: (preset) => [skillStarterTemplates(), ...whenPresetAll(preset)],
+    typescript: () => templateFiles("typescript-bun"),
+    templates: (preset) => [
+      templateFiles("skill-starter"),
+      ...whenPresetAll(preset),
+    ],
     extraFiles: ["AGENTS.md", "bunfig.toml"],
     readFromOutput: [],
     fileModes: {},
@@ -252,15 +242,15 @@ function seededTemplates(
   kind?: string,
 ) {
   return new Map([
-    ...biomeTemplates(),
+    ...templateFiles("biome"),
     ...[...expected.typescript()].filter(
       ([path]) => path !== "tsconfig.declarations.json",
     ),
-    ...gitHooksTemplates(),
-    ...docsTemplates(),
+    ...templateFiles("git-hooks"),
+    ...templateFiles("docs"),
     ...expected.templates(preset).flatMap((tree) => [...tree]),
-    ...changelogTemplates(),
-    ...(kind === "forge-app" ? [] : releaseTemplates()),
+    ...templateFiles("changelog"),
+    ...(kind === "forge-app" ? [] : templateFiles("release")),
   ]);
 }
 
@@ -531,7 +521,7 @@ test("init pulls OSS values from the edited catalog seed rather than metadata ar
   const directory = spyOn(dag, "directory").mockImplementation(() =>
     mockDirectory(),
   );
-  const editedTemplate = (catalogTemplates().get(CATALOG_FILE) ?? "")
+  const editedTemplate = (templateFiles("catalog").get(CATALOG_FILE) ?? "")
     .replace('"[Project name]"', '"Catalog title"')
     .replace('"[Owner]"', '"user:default/catalog-owner"')
     .replace('"[Copyright date]"', '"1998-2000"');
@@ -624,6 +614,6 @@ test.each([
 });
 
 test("docs template paths do not overlap OSS assets", () => {
-  for (const path of docsTemplates().keys())
+  for (const path of templateFiles("docs").keys())
     expect(OSS_ASSETS).not.toContain(path);
 });

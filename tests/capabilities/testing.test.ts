@@ -3,7 +3,7 @@ import { BUN_TEST_SCRIPTS } from "../../src/capabilities/bun-testing.ts";
 import { CHECK_COMMAND, LINT_COMMAND } from "../../src/capabilities/lint.ts";
 import { buildProject } from "../../src/composition/profiles.ts";
 import { TOOL_VERSIONS } from "../../src/core/versions.ts";
-import { gitHooksTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 test("Forge apps expose Vitest test, watch and coverage commands on an empty starter", () => {
   const { packageJson } = buildProject("forge-app", "sample", "tester");
@@ -23,7 +23,7 @@ test("Forge apps expose Vitest test, watch and coverage commands on an empty sta
 test("Forge pre-push checks reach the typecheck command through lint", () => {
   const { scripts } = buildProject("forge-app", "sample", "tester").packageJson;
   const hooks = Bun.YAML.parse(
-    gitHooksTemplates().get("lefthook.yml") ?? "",
+    templateFiles("git-hooks").get("lefthook.yml") ?? "",
   ) as {
     "pre-push": { commands: { check: { run: string } } };
     lint?: unknown;

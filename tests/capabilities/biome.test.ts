@@ -11,7 +11,7 @@ import { runUpdate, verb } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { isBunKind } from "../support/kinds.ts";
 import { mockDirectory } from "../support/module-source.ts";
-import { biomeTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const kinds = ["library", "forge-app", "tool", "agent-skill"];
 
@@ -29,7 +29,7 @@ test.each(kinds)(
       );
       writeFileSync(
         join(root, "biome.jsonc"),
-        biomeTemplates().get("biome.jsonc") ?? "",
+        templateFiles("biome").get("biome.jsonc") ?? "",
       );
       const initialized = spawnSync("git", ["init", "-q"], { cwd: root });
       expect(initialized.status).toBe(0);
@@ -110,7 +110,7 @@ test.each(kinds)(
     const project = buildProject(kind, "sample", "tester");
     const input = mockDirectory(
       new Map([
-        ...biomeTemplates(),
+        ...templateFiles("biome"),
         ["package.json", JSON.stringify(project.packageJson)],
       ]),
     );

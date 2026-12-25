@@ -12,12 +12,12 @@ import {
 } from "../support/capability-fixtures.ts";
 import { mockContainer } from "../support/container-source.ts";
 import { mockDirectory, mockModuleSource } from "../support/module-source.ts";
-import { nodeTemplates } from "../support/templates-source.ts";
+import { templateFiles } from "../support/templates-source.ts";
 
 const kinds = ["library", "forge-app"];
 
 /** The authored `.npmrc` the capability seeds and update restores. */
-const npmrc = () => nodeTemplates().get(".npmrc") ?? "";
+const npmrc = () => templateFiles("node").get(".npmrc") ?? "";
 
 /** Update reads the authored `.npmrc` from the module source. */
 let source: ReturnType<typeof mockModuleSource>;

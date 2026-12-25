@@ -7,7 +7,7 @@ import { templateTree } from "../core/templates.ts";
 import { TOOL_VERSIONS } from "../core/versions.ts";
 import { readCatalogLicense } from "./catalog.ts";
 
-export const BUN_TEMPLATE = "templates/bun";
+const BUN_TEMPLATE = "templates/bun";
 
 async function validateBun(directory: Directory): Promise<Validation> {
   if (!(await directory.exists("bunfig.toml")))
